@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPD Inventory &amp; Runrate Tracker</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --card: #FFFFFF;
+    --navy: #132238;
+    --border: #E2E5EA;
+    --text: #1F242D;
+    --muted: #667085;
+    --blue: #0078D4;
+    --amz: #FF9900;
+    --blk: #F8CB46;
+    --zep: #7C3AED;
+    --crit-fg: #B42318;
+    --crit-bg: #FEF3F2;
+    --low-fg: #C4320A;
+    --low-bg: #FFF6ED;
+    --watch-fg: #946200;
+    --watch-bg: #FEFBE8;
+    --ok-fg: #067647;
+    --ok-bg: #ECFDF3;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Compact Header */
+  .topbar {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid var(--blue);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #F2C811;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .weight-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    color: #E5ECF6;
+  }
+  .weight-box input {
+    width: 42px;
+    padding: 2px 4px;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.14);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .weight-warn {
+    color: #FFD666;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+  }
+
+  /* Filter Strip */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill-group {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .pill {
+    border: none;
+    background: transparent;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+  .search-input {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    font-size: 12.5px;
+    min-width: 220px;
+  }
+
+  /* KPI Row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+    line-height: 1.15;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Visuals Grid */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+
+  /* Simple Horizontal Bars */
+  .doi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .doi-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 56px 68px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .doi-row:hover { background: #F8F9FB; }
+  .doi-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .track {
+    height: 9px;
+    background: #EEF1F4;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .plat-stack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .plat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .plat-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .stack-bar {
+    height: 14px;
+    background: #EEF1F4;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    background: #F8F9FB;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text); }
+  th.num, td.num { text-align: right; }
+  th.grp-off { border-top: 2px solid var(--blue); }
+  th.grp-rr { border-top: 2px solid var(--navy); }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #F0F2F5;
+    white-space: nowrap;
+  }
+  tr.main-row { cursor: pointer; }
+  tr.main-row:hover { background: #F8FAFC; }
+  tr.detail-row td {
+    background: #FAFBFC;
+    padding: 8px 16px 12px;
+  }
+  .sub-table {
+    width: auto;
+    min-width: 520px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
+  .sub-table th {
+    background: #F5F6F8;
+    cursor: default;
+    padding: 5px 10px;
+  }
+  .sub-table td {
+    padding: 5px 10px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .flg-Critical { background: var(--crit-bg); color: var(--crit-fg); }
+  .flg-Low { background: var(--low-bg); color: var(--low-fg); }
+  .flg-Watch { background: var(--watch-bg); color: var(--watch-fg); }
+  .flg-Healthy { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .code-pill {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #F2F4F7;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 960px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">NPD</div>
+    <div class="brand-title">NPD Offtake, Runrate &amp; Inventory Tracker</div>
+  </div>
+  <div class="topbar-right">
+    <div class="weight-box" title="Weighted Daily Runrate = Curr Month × W1 + P1M × W2 + P3M × W3">
+      <span>Runrate Weights:</span>
+      <span>Curr <input type="number" id="wCurr" value="50" min="0" max="100" step="5">%</span>
+      <span>P1M <input type="number" id="wP1M" value="30" min="0" max="100" step="5">%</span>
+      <span>P3M <input type="number" id="wP3M" value="20" min="0" max="100" step="5">%</span>
+      <span class="weight-warn" id="weightWarn"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="controls">
+    <div class="control-group">
+      <div class="pill-group" id="periodPills">
+        <button class="pill active" data-period="curr">Current Month (10d)</button>
+        <button class="pill" data-period="p1m">P1M (30d)</button>
+        <button class="pill" data-period="p3m">P3M (90d)</button>
+      </div>
+      <div class="pill-group" id="flagPills">
+        <button class="pill active" data-flag="ALL">All</button>
+        <button class="pill" data-flag="Critical">Critical (≤7d)</button>
+        <button class="pill" data-flag="Low">Low (8–15d)</button>
+        <button class="pill" data-flag="Watch">Watch (16–30d)</button>
+        <button class="pill" data-flag="Healthy">Healthy (&gt;30d)</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search product or basepack code...">
+    </div>
+  </div>
+
+  <section class="kpi-row" id="kpiRow"></section>
+
+  <section class="charts-row">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Days of Inventory Left</h3>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--crit-fg)"></span>≤7d</span>
+          <span><span class="dot" style="background:var(--low-fg)"></span>8–15d</span>
+          <span><span class="dot" style="background:var(--watch-fg)"></span>16–30d</span>
+          <span><span class="dot" style="background:var(--ok-fg)"></span>&gt;30d</span>
+        </div>
+      </div>
+      <div class="doi-list" id="doiChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Platform Mix — Offtakes &amp; Runrate</h3>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--amz)"></span>Amazon</span>
+          <span><span class="dot" style="background:var(--blk)"></span>Blinkit</span>
+          <span><span class="dot" style="background:var(--zep)"></span>Zepto</span>
+        </div>
+      </div>
+      <div id="platformChart"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3 class="card-title" id="tableTitle">Product Inventory &amp; Runrate Summary</h3>
+      <div class="pill-group" id="rrViewPills">
+        <button class="pill active" data-rrview="horizon">Horizon DRR (Curr / P1M / P3M)</button>
+        <button class="pill" data-rrview="platform">Platform RR (Amz / Blk / Zep)</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const DAYS = { curr: 10, p1m: 30, p3m: 90 };
+
+// 18 NPD Products with Basepack Code, Closing Stock, and Platform Offtakes (Current Month 10d, P1M 30d, P3M 90d)
+const PRODUCTS = [
+  { code: "100101", name: "Daily Hydra Gel 50g", stock: 1850,
+    amz: { curr: 640, p1m: 1560, p3m: 4140 }, blk: { curr: 490, p1m: 1080, p3m: 2610 }, zep: { curr: 410, p1m: 840, p3m: 1980 } },
+  { code: "100102", name: "Gentle Baby Wash 200ml", stock: 210,
+    amz: { curr: 260, p1m: 720, p3m: 2070 }, blk: { curr: 310, p1m: 810, p3m: 2160 }, zep: { curr: 240, p1m: 660, p3m: 1800 } },
+  { code: "100103", name: "Herbal Antiseptic Soap 100g", stock: 4100,
+    amz: { curr: 780, p1m: 2250, p3m: 6480 }, blk: { curr: 610, p1m: 1650, p3m: 4590 }, zep: { curr: 480, p1m: 1290, p3m: 3600 } },
+  { code: "100104", name: "Vitamin C Glow Serum 30ml", stock: 1550,
+    amz: { curr: 520, p1m: 1200, p3m: 3060 }, blk: { curr: 240, p1m: 540, p3m: 1350 }, zep: { curr: 180, p1m: 420, p3m: 1080 } },
+  { code: "100105", name: "Immunity Daily Gummies 30s", stock: 4300,
+    amz: { curr: 410, p1m: 1050, p3m: 2790 }, blk: { curr: 320, p1m: 780, p3m: 1980 }, zep: { curr: 260, p1m: 630, p3m: 1620 } },
+  { code: "100106", name: "Rapid Pain Relief Gel 50g", stock: 0,
+    amz: { curr: 390, p1m: 1140, p3m: 3240 }, blk: { curr: 340, p1m: 960, p3m: 2700 }, zep: { curr: 280, p1m: 780, p3m: 2160 } },
+  { code: "100107", name: "Electrolyte Hydration Mix 10s", stock: 2250,
+    amz: { curr: 330, p1m: 810, p3m: 2160 }, blk: { curr: 580, p1m: 1320, p3m: 3330 }, zep: { curr: 510, p1m: 1140, p3m: 2880 } },
+  { code: "100108", name: "Soothing Cough Syrup 100ml", stock: 3400,
+    amz: { curr: 380, p1m: 1020, p3m: 2700 }, blk: { curr: 310, p1m: 840, p3m: 2250 }, zep: { curr: 250, p1m: 690, p3m: 1890 } },
+  { code: "100109", name: "Ceramide Barrier Cream 75g", stock: 2200,
+    amz: { curr: 290, p1m: 840, p3m: 2340 }, blk: { curr: 160, p1m: 450, p3m: 1260 }, zep: { curr: 130, p1m: 360, p3m: 990 } },
+  { code: "100110", name: "Infant Probiotic Drops 15ml", stock: 1480,
+    amz: { curr: 110, p1m: 390, p3m: 1260 }, blk: { curr: 70, p1m: 240, p3m: 720 }, zep: { curr: 50, p1m: 180, p3m: 540 } },
+  { code: "100111", name: "Cooling Prickly Heat Mist 150ml", stock: 950,
+    amz: { curr: 40, p1m: 180, p3m: 810 }, blk: { curr: 30, p1m: 120, p3m: 540 }, zep: { curr: 20, p1m: 90, p3m: 450 } },
+  { code: "100112", name: "Joint Mobility Roll-On 50ml", stock: 1120,
+    amz: { curr: 340, p1m: 960, p3m: 2790 }, blk: { curr: 260, p1m: 720, p3m: 2070 }, zep: { curr: 210, p1m: 600, p3m: 1710 } },
+  { code: "100113", name: "Collagen Beauty Drink 15s", stock: 1640,
+    amz: { curr: 240, p1m: 810, p3m: 2520 }, blk: { curr: 150, p1m: 480, p3m: 1440 }, zep: { curr: 120, p1m: 390, p3m: 1170 } },
+  { code: "100114", name: "Baby Mineral Sunscreen 100ml", stock: 3150,
+    amz: { curr: 310, p1m: 780, p3m: 2160 }, blk: { curr: 270, p1m: 660, p3m: 1800 }, zep: { curr: 210, p1m: 540, p3m: 1440 } },
+  { code: "100115", name: "Night Repair Sleep Gummies 30s", stock: 390,
+    amz: { curr: 480, p1m: 1050, p3m: 2700 }, blk: { curr: 540, p1m: 1170, p3m: 2970 }, zep: { curr: 440, p1m: 930, p3m: 2340 } },
+  { code: "100116", name: "Charcoal Detox Face Wash 100ml", stock: 2680,
+    amz: { curr: 360, p1m: 1020, p3m: 2970 }, blk: { curr: 290, p1m: 840, p3m: 2430 }, zep: { curr: 240, p1m: 690, p3m: 1980 } },
+  { code: "100117", name: "Daily Multivitamin Fizz 20s", stock: 1780,
+    amz: { curr: 460, p1m: 1290, p3m: 3690 }, blk: { curr: 390, p1m: 1110, p3m: 3150 }, zep: { curr: 330, p1m: 930, p3m: 2610 } },
+  { code: "100118", name: "Calming Chamomile Lotion 200ml", stock: 2890,
+    amz: { curr: 160, p1m: 600, p3m: 1980 }, blk: { curr: 120, p1m: 450, p3m: 1440 }, zep: { curr: 90, p1m: 330, p3m: 1080 } }
+];
+
+const state = {
+  period: "curr",
+  flag: "ALL",
+  search: "",
+  rrView: "horizon",
+  sortCol: "doi",
+  sortDir: "asc",
+  expandedCode: null,
+  weights: { curr: 0.50, p1m: 0.30, p3m: 0.20 }
+};
+
+function fmtInt(n) { return Math.round(n).toLocaleString("en-IN"); }
+function fmtDec(n) { return n.toFixed(1); }
+
+function getWeights() {
+  const wc = Math.max(0, Number(document.getElementById("wCurr").value) || 0);
+  const w1 = Math.max(0, Number(document.getElementById("wP1M").value) || 0);
+  const w3 = Math.max(0, Number(document.getElementById("wP3M").value) || 0);
+  const sum = wc + w1 + w3;
+  const warnEl = document.getElementById("weightWarn");
+  if (sum !== 100) {
+    warnEl.textContent = sum === 0 ? "(Set weights)" : `(Normalized from ${sum}%)`;
+  } else {
+    warnEl.textContent = "";
+  }
+  const denom = sum > 0 ? sum : 1;
+  return { curr: wc / denom, p1m: w1 / denom, p3m: w3 / denom };
+}
+
+function platformRunrate(pObj, w) {
+  return (pObj.curr / DAYS.curr) * w.curr + (pObj.p1m / DAYS.p1m) * w.p1m + (pObj.p3m / DAYS.p3m) * w.p3m;
+}
+
+function getFlag(doi) {
+  if (doi <= 7) return "Critical";
+  if (doi <= 15) return "Low";
+  if (doi <= 30) return "Watch";
+  return "Healthy";
+}
+
+function flagColor(flag) {
+  return { Critical: "#B42318", Low: "#C4320A", Watch: "#D49B00", Healthy: "#067647" }[flag];
+}
+
+function computeRows() {
+  const w = getWeights();
+  const per = state.period;
+  return PRODUCTS.map(p => {
+    const amzOff = p.amz[per];
+    const blkOff = p.blk[per];
+    const zepOff = p.zep[per];
+    const totalOff = amzOff + blkOff + zepOff;
+
+    const currTotal = p.amz.curr + p.blk.curr + p.zep.curr;
+    const p1mTotal = p.amz.p1m + p.blk.p1m + p.zep.p1m;
+    const p3mTotal = p.amz.p3m + p.blk.p3m + p.zep.p3m;
+
+    const currDrr = currTotal / DAYS.curr;
+    const p1mDrr = p1mTotal / DAYS.p1m;
+    const p3mDrr = p3mTotal / DAYS.p3m;
+
+    const amzRR = platformRunrate(p.amz, w);
+    const blkRR = platformRunrate(p.blk, w);
+    const zepRR = platformRunrate(p.zep, w);
+    const totalRR = amzRR + blkRR + zepRR;
+
+    const doi = p.stock <= 0 ? 0 : (totalRR > 0 ? p.stock / totalRR : 999);
+    const flag = getFlag(doi);
+
+    return {
+      ...p,
+      amzOff, blkOff, zepOff, totalOff,
+      currDrr, p1mDrr, p3mDrr,
+      amzRR, blkRR, zepRR, totalRR,
+      doi, flag
+    };
+  });
+}
+
+function filterRows(rows) {
+  const q = state.search.trim().toLowerCase();
+  return rows.filter(r => {
+    if (state.flag !== "ALL" && r.flag !== state.flag) return false;
+    if (q && !(r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function renderKPIs(rows) {
+  const totalStock = rows.reduce((s, r) => s + r.stock, 0);
+  const totalOff = rows.reduce((s, r) => s + r.totalOff, 0);
+  const totalRR = rows.reduce((s, r) => s + r.totalRR, 0);
+  const critCount = rows.filter(r => r.flag === "Critical").length;
+  const lowCount = rows.filter(r => r.flag === "Low").length;
+  const avgDoi = totalRR > 0 ? totalStock / totalRR : 0;
+  const perLabel = { curr: "Current Month (10d)", p1m: "P1M (30d)", p3m: "P3M (90d)" }[state.period];
+
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Closing Stock</div>
+      <div class="kpi-val">${fmtInt(totalStock)}</div>
+      <div class="kpi-sub">${rows.length} products · Avg ${fmtDec(avgDoi)}d cover</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Offtakes (${perLabel})</div>
+      <div class="kpi-val">${fmtInt(totalOff)}</div>
+      <div class="kpi-sub">Amazon + Blinkit + Zepto</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Weighted Runrate</div>
+      <div class="kpi-val">${fmtDec(totalRR)} <span style="font-size:13px;font-weight:600;color:var(--muted);">/ day</span></div>
+      <div class="kpi-sub">All platforms combined</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Inventory Flagging</div>
+      <div class="kpi-val" style="color:${critCount > 0 ? 'var(--crit-fg)' : 'var(--ok-fg)'};">${critCount + lowCount} <span style="font-size:13px;font-weight:600;color:var(--muted);">Need Attention</span></div>
+      <div class="kpi-sub"><strong style="color:var(--crit-fg);">${critCount} Critical</strong> · <strong style="color:var(--low-fg);">${lowCount} Low</strong></div>
+    </div>
+  `;
+}
+
+function renderDoiChart(rows) {
+  const sorted = [...rows].sort((a, b) => a.doi - b.doi);
+  const maxDoi = Math.max(45, ...sorted.map(r => Math.min(r.doi, 60)));
+  document.getElementById("doiChart").innerHTML = sorted.map(r => {
+    const pct = Math.min(100, (r.doi / maxDoi) * 100);
+    const col = flagColor(r.flag);
+    return `
+      <div class="doi-row" onclick="toggleExpand('${r.code}')" title="${r.name} — ${fmtDec(r.doi)} days left">
+        <div class="doi-name">${r.name}</div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${col};"></div></div>
+        <div style="text-align:right;font-weight:700;color:${col};">${fmtDec(r.doi)}d</div>
+        <div style="text-align:right;"><span class="badge flg-${r.flag}">${r.flag}</span></div>
+      </div>
+    `;
+  }).join("") || `<div style="color:var(--muted);padding:20px;text-align:center;">No products match filter.</div>`;
+}
+
+function renderPlatformChart(rows) {
+  const amzOff = rows.reduce((s, r) => s + r.amzOff, 0);
+  const blkOff = rows.reduce((s, r) => s + r.blkOff, 0);
+  const zepOff = rows.reduce((s, r) => s + r.zepOff, 0);
+  const totOff = Math.max(1, amzOff + blkOff + zepOff);
+
+  const amzRR = rows.reduce((s, r) => s + r.amzRR, 0);
+  const blkRR = rows.reduce((s, r) => s + r.blkRR, 0);
+  const zepRR = rows.reduce((s, r) => s + r.zepRR, 0);
+  const totRR = Math.max(0.01, amzRR + blkRR + zepRR);
+
+  const pct = (v, t) => ((v / t) * 100).toFixed(1);
+
+  document.getElementById("platformChart").innerHTML = `
+    <div class="plat-stack-list">
+      <div class="plat-row">
+        <div class="plat-row-head">
+          <span>Offtakes (${fmtInt(amzOff + blkOff + zepOff)} units)</span>
+          <span style="color:var(--muted);">Amz ${pct(amzOff, totOff)}% · Blk ${pct(blkOff, totOff)}% · Zep ${pct(zepOff, totOff)}%</span>
+        </div>
+        <div class="stack-bar">
+          <div style="width:${pct(amzOff, totOff)}%;background:var(--amz);"></div>
+          <div style="width:${pct(blkOff, totOff)}%;background:var(--blk);"></div>
+          <div style="width:${pct(zepOff, totOff)}%;background:var(--zep);"></div>
+        </div>
+      </div>
+
+      <div class="plat-row">
+        <div class="plat-row-head">
+          <span>Weighted Runrate (${fmtDec(amzRR + blkRR + zepRR)} / day)</span>
+          <span style="color:var(--muted);">Amz ${fmtDec(amzRR)} · Blk ${fmtDec(blkRR)} · Zep ${fmtDec(zepRR)}</span>
+        </div>
+        <div class="stack-bar">
+          <div style="width:${pct(amzRR, totRR)}%;background:var(--amz);"></div>
+          <div style="width:${pct(blkRR, totRR)}%;background:var(--blk);"></div>
+          <div style="width:${pct(zepRR, totRR)}%;background:var(--zep);"></div>
+        </div>
+      </div>
+
+      <table class="sub-table" style="width:100%;margin-top:8px;">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th class="num">Offtake</th>
+            <th class="num">Share</th>
+            <th class="num">Weighted Runrate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="dot" style="background:var(--amz)"></span><strong>Amazon</strong></td>
+            <td class="num">${fmtInt(amzOff)}</td>
+            <td class="num">${pct(amzOff, totOff)}%</td>
+            <td class="num"><strong>${fmtDec(amzRR)}/d</strong></td>
+          </tr>
+          <tr>
+            <td><span class="dot" style="background:var(--blk)"></span><strong>Blinkit</strong></td>
+            <td class="num">${fmtInt(blkOff)}</td>
+            <td class="num">${pct(blkOff, totOff)}%</td>
+            <td class="num"><strong>${fmtDec(blkRR)}/d</strong></td>
+          </tr>
+          <tr>
+            <td><span class="dot" style="background:var(--zep)"></span><strong>Zepto</strong></td>
+            <td class="num">${fmtInt(zepOff)}</td>
+            <td class="num">${pct(zepOff, totOff)}%</td>
+            <td class="num"><strong>${fmtDec(zepRR)}/d</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderTable(rows) {
+  const { sortCol, sortDir, rrView } = state;
+  const sorted = [...rows].sort((a, b) => {
+    const va = a[sortCol], vb = b[sortCol];
+    const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+
+  const rrCols = rrView === "horizon"
+    ? `<th class="num grp-rr" data-sort="currDrr">Curr DRR</th>
+       <th class="num grp-rr" data-sort="p1mDrr">P1M DRR</th>
+       <th class="num grp-rr" data-sort="p3mDrr">P3M DRR</th>`
+    : `<th class="num grp-rr" data-sort="amzRR">Amazon RR</th>
+       <th class="num grp-rr" data-sort="blkRR">Blinkit RR</th>
+       <th class="num grp-rr" data-sort="zepRR">Zepto RR</th>`;
+
+  document.getElementById("tableHead").innerHTML = `
+    <tr>
+      <th data-sort="code">Basepack</th>
+      <th data-sort="name">Product Name</th>
+      <th class="num" data-sort="stock">Closing Stock</th>
+      <th class="num grp-off" data-sort="amzOff">Amazon</th>
+      <th class="num grp-off" data-sort="blkOff">Blinkit</th>
+      <th class="num grp-off" data-sort="zepOff">Zepto</th>
+      <th class="num grp-off" data-sort="totalOff">Total Offtakes</th>
+      ${rrCols}
+      <th class="num grp-rr" data-sort="totalRR">Total Runrate</th>
+      <th class="num" data-sort="doi">Days Left</th>
+      <th data-sort="flag">Flagging</th>
+    </tr>
+  `;
+
+  document.querySelectorAll("#tableHead th[data-sort]").forEach(th => {
+    th.onclick = () => {
+      const col = th.dataset.sort;
+      if (state.sortCol === col) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      else {
+        state.sortCol = col;
+        state.sortDir = (col === "doi" || col === "code" || col === "name") ? "asc" : "desc";
+      }
+      renderTable(filterRows(computeRows()));
+    };
+  });
+
+  const w = getWeights();
+  document.getElementById("tableBody").innerHTML = sorted.map(r => {
+    const rrCells = rrView === "horizon"
+      ? `<td class="num">${fmtDec(r.currDrr)}</td>
+         <td class="num">${fmtDec(r.p1mDrr)}</td>
+         <td class="num">${fmtDec(r.p3mDrr)}</td>`
+      : `<td class="num">${fmtDec(r.amzRR)}</td>
+         <td class="num">${fmtDec(r.blkRR)}</td>
+         <td class="num">${fmtDec(r.zepRR)}</td>`;
+
+    const mainRow = `
+      <tr class="main-row" onclick="toggleExpand('${r.code}')">
+        <td><span class="code-pill">${r.code}</span></td>
+        <td><strong>${r.name}</strong></td>
+        <td class="num"><strong>${fmtInt(r.stock)}</strong></td>
+        <td class="num">${fmtInt(r.amzOff)}</td>
+        <td class="num">${fmtInt(r.blkOff)}</td>
+        <td class="num">${fmtInt(r.zepOff)}</td>
+        <td class="num"><strong>${fmtInt(r.totalOff)}</strong></td>
+        ${rrCells}
+        <td class="num"><strong>${fmtDec(r.totalRR)}/d</strong></td>
+        <td class="num" style="font-weight:700;color:${flagColor(r.flag)};">${fmtDec(r.doi)}d</td>
+        <td><span class="badge flg-${r.flag}">${r.flag}</span></td>
+      </tr>
+    `;
+
+    if (state.expandedCode !== r.code) return mainRow;
+
+    const platRows = [
+      { label: "Amazon", d: r.amz, rr: r.amzRR, col: "var(--amz)" },
+      { label: "Blinkit", d: r.blk, rr: r.blkRR, col: "var(--blk)" },
+      { label: "Zepto", d: r.zep, rr: r.zepRR, col: "var(--zep)" }
+    ].map(x => `
+      <tr>
+        <td><span class="dot" style="background:${x.col}"></span><strong>${x.label}</strong></td>
+        <td class="num">${fmtInt(x.d.curr)} (${fmtDec(x.d.curr / DAYS.curr)}/d)</td>
+        <td class="num">${fmtInt(x.d.p1m)} (${fmtDec(x.d.p1m / DAYS.p1m)}/d)</td>
+        <td class="num">${fmtInt(x.d.p3m)} (${fmtDec(x.d.p3m / DAYS.p3m)}/d)</td>
+        <td class="num"><strong>${fmtDec(x.rr)}/d</strong></td>
+      </tr>
+    `).join("");
+
+    return mainRow + `
+      <tr class="detail-row">
+        <td colspan="13">
+          <table class="sub-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th class="num">Curr Month (10d)</th>
+                <th class="num">P1M (30d)</th>
+                <th class="num">P3M (90d)</th>
+                <th class="num">Weighted Runrate (${Math.round(w.curr*100)}/${Math.round(w.p1m*100)}/${Math.round(w.p3m*100)})</th>
+              </tr>
+            </thead>
+            <tbody>${platRows}</tbody>
+          </table>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:20px;">No matching products.</td></tr>`;
+
+  document.getElementById("tableTitle").textContent = `Product Inventory & Runrate (${sorted.length} products — click row for platform breakdown)`;
+}
+
+function toggleExpand(code) {
+  state.expandedCode = state.expandedCode === code ? null : code;
+  renderAll();
+}
+
+function renderAll() {
+  const all = computeRows();
+  const filtered = filterRows(all);
+  renderKPIs(filtered);
+  renderDoiChart(filtered);
+  renderPlatformChart(filtered);
+  renderTable(filtered);
+}
+
+// Wire controls
+document.querySelectorAll("#periodPills .pill").forEach(btn => {
+  btn.onclick = () => {
+    state.period = btn.dataset.period;
+    document.querySelectorAll("#periodPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  };
+});
+document.querySelectorAll("#flagPills .pill").forEach(btn => {
+  btn.onclick = () => {
+    state.flag = btn.dataset.flag;
+    document.querySelectorAll("#flagPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  };
+});
+document.querySelectorAll("#rrViewPills .pill").forEach(btn => {
+  btn.onclick = () => {
+    state.rrView = btn.dataset.rrview;
+    document.querySelectorAll("#rrViewPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  };
+});
+document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderAll(); };
+["wCurr", "wP1M", "wP3M"].forEach(id => {
+  document.getElementById(id).oninput = renderAll;
+});
+
+renderAll();
+</script>
+</body>
+</html>

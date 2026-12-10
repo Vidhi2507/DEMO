@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPD &amp; Regular Inventory Tracker</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --card: #FFFFFF;
+    --navy: #132238;
+    --border: #E2E5EA;
+    --text: #1F242D;
+    --muted: #667085;
+    --blue: #0078D4;
+    --crit-fg: #B42318; --crit-bg: #FEF3F2; --crit-bd: #FECDCA;
+    --urg-fg: #C4320A;  --urg-bg: #FFF6ED;  --urg-bd: #FED7AA;
+    --watch-fg: #946200;--watch-bg: #FEFBE8;--watch-bd: #FDE68A;
+    --norm-fg: #067647; --norm-bg: #ECFDF3; --norm-bd: #ABEFC6;
+    --slow-fg: #175CD3; --slow-bg: #EFF8FF; --slow-bd: #B2DDFF;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Upload Gate Screen */
+  .upload-gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(160deg, #132238 0%, #1C3150 48%, #F5F6F8 48.2%);
+  }
+  .upload-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(19, 34, 56, 0.14);
+    max-width: 540px;
+    width: 100%;
+    padding: 30px;
+    text-align: center;
+  }
+  .upload-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #F2C811;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .drop-zone {
+    border: 2px dashed #CBD5E1;
+    border-radius: 10px;
+    padding: 32px 20px;
+    background: #F8FAFC;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin: 18px 0;
+  }
+  .drop-zone.dragover {
+    border-color: var(--blue);
+    background: #EFF6FC;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #1E3557; }
+  .btn-outline {
+    background: #FFFFFF;
+    color: var(--navy);
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-outline:hover { background: #F8FAFC; }
+  .err-msg {
+    color: var(--crit-fg);
+    background: var(--crit-bg);
+    border: 1px solid var(--crit-bd);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-top: 12px;
+    display: none;
+    text-align: left;
+  }
+
+  /* Dashboard Shell */
+  .app-shell { display: none; }
+  .topbar {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 10px 22px 0;
+    border-bottom: 2px solid var(--blue);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .file-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    color: #E2E8F0;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #FFFFFF;
+    border-radius: 5px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-top:hover { background: rgba(255,255,255,0.25); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: #CBD5E1;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--navy);
+    border-bottom-color: #F2C811;
+  }
+
+  .wrap {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+  }
+
+  /* Flag Count Pills */
+  .flag-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .flag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  .flag-pill:hover { border-color: #94A3B8; }
+  .flag-pill .cnt {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .flag-pill.active.fp-ALL { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+  .flag-pill.fp-Critical .cnt { color: var(--crit-fg); }
+  .flag-pill.active.fp-Critical { background: var(--crit-bg); border-color: var(--crit-fg); color: var(--crit-fg); }
+  .flag-pill.fp-Urgent .cnt { color: var(--urg-fg); }
+  .flag-pill.active.fp-Urgent { background: var(--urg-bg); border-color: var(--urg-fg); color: var(--urg-fg); }
+  .flag-pill.fp-Watch .cnt { color: var(--watch-fg); }
+  .flag-pill.active.fp-Watch { background: var(--watch-bg); border-color: var(--watch-fg); color: var(--watch-fg); }
+  .flag-pill.fp-Normal .cnt { color: var(--norm-fg); }
+  .flag-pill.active.fp-Normal { background: var(--norm-bg); border-color: var(--norm-fg); color: var(--norm-fg); }
+  .flag-pill.fp-Slow .cnt { color: var(--slow-fg); }
+  .flag-pill.active.fp-Slow { background: var(--slow-bg); border-color: var(--slow-fg); color: var(--slow-fg); }
+
+  /* Filter Strip */
+  .filters {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .filter-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .flt-select, .flt-input {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .flt-input { min-width: 240px; }
+  .view-pills {
+    display: inline-flex;
+    background: #F1F5F9;
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .v-pill {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .v-pill.active {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  /* Table Card */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    max-height: calc(100vh - 255px);
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead tr.grp-row th {
+    top: 0;
+    padding: 5px 10px;
+    text-align: center;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: default;
+  }
+  thead tr.col-row th { top: 26px; }
+  thead th.num, tbody td.num { text-align: right; }
+
+  .grp-blk { background: #FEF9E7 !important; color: #9A6700 !important; border-bottom: 2px solid #F2C811 !important; }
+  .grp-amz { background: #FFF4E5 !important; color: #B45309 !important; border-bottom: 2px solid #FF9900 !important; }
+  .grp-oth { background: #F5F3FF !important; color: #5B21B6 !important; border-bottom: 2px solid #7C3AED !important; }
+  .grp-tot { background: #EFF6FC !important; color: #005A9E !important; border-bottom: 2px solid #0078D4 !important; }
+
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #F1F5F9;
+    white-space: nowrap;
+    background: #FFFFFF;
+  }
+  tbody tr:hover td { background: #F8FAFC; }
+
+  .sticky-col-1 { position: sticky; left: 0; z-index: 3; }
+  thead th.sticky-col-1 { z-index: 8; }
+  .sticky-col-2 { position: sticky; left: 82px; z-index: 3; border-right: 1px solid var(--border); }
+  thead th.sticky-col-2 { z-index: 8; }
+
+  .code-chip {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    background: #F1F5F9;
+    color: #475569;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .flg-Critical { background: var(--crit-bg); color: var(--crit-fg); }
+  .flg-Urgent { background: var(--urg-bg); color: var(--urg-fg); }
+  .flg-WatchList { background: var(--watch-bg); color: var(--watch-fg); }
+  .flg-Normal { background: var(--norm-bg); color: var(--norm-fg); }
+  .flg-Slow { background: var(--slow-bg); color: var(--slow-fg); }
+
+  .table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #F8FAFC;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Clickable rows & Drill-Down View */
+  tbody tr { cursor: pointer; }
+  .sku-link {
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .drill-wrap { display: none; }
+  .drill-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .drill-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--navy);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .drill-meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .drill-meta strong { color: var(--text); }
+  .drill-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .dkpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 15px;
+  }
+  .dkpi-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  .dkpi-val {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .dkpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .drill-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .card-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card-ttl {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+  }
+  .mix-bar {
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: #F1F5F9;
+    margin: 6px 0 8px;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  .peer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .peer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .peer-chip:hover { border-color: var(--blue); background: #F8FAFC; }
+  .peer-chip.current { border-color: var(--navy); background: #F1F5F9; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .drill-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .drill-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== UPLOAD EXCEL GATE ==================== -->
+<section class="upload-gate" id="uploadGate">
+  <div class="upload-card">
+    <div class="upload-logo">
+      <div class="brand-mark">NPD</div>
+      <h2 style="margin:0;font-size:18px;color:var(--navy);">NPD &amp; Regular Inventory Dashboard</h2>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);">Upload your processed Excel file (<code>.xlsx</code> or <code>.csv</code>) to load the dashboard</div>
+
+    <div class="drop-zone" id="dropZone">
+      <div style="font-size:30px;margin-bottom:6px;">📄</div>
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Drop Excel file here or click to browse</div>
+      <div style="font-size:11.5px;color:var(--muted);">Reads <code>NPD</code> &amp; <code>Regular</code> rows directly from your file (no hardcoded data)</div>
+      <input type="file" id="fileInput" accept=".xlsx,.csv" style="display:none;">
+    </div>
+
+    <button class="btn-primary" id="btnBrowse">Choose Excel File</button>
+    <div class="err-msg" id="uploadError"></div>
+  </div>
+</section>
+
+<!-- ==================== DASHBOARD SHELL ==================== -->
+<div class="app-shell" id="appShell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <div class="brand-mark">NPD</div>
+        <div class="brand-title">Inventory &amp; RunRate Tracker</div>
+        <span class="file-pill" id="activeFileBadge"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn-top" id="btnUploadNew">Upload Excel</button>
+        <input type="file" id="fileInputTop" accept=".xlsx,.csv" style="display:none;">
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" id="tabNpdBtn" data-tab="NPD"></button>
+      <button class="tab-btn" id="tabRegBtn" data-tab="Regular"></button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- Clickable Flag Count Pills -->
+    <div class="flag-bar" id="flagBar"></div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-left">
+        <select class="flt-select" id="fltBrand"></select>
+        <select class="flt-select" id="fltCategory"></select>
+        <input class="flt-input" id="fltSearch" type="text" placeholder="Search SKU, Basepack, Product, Brand...">
+        <button class="btn-outline" id="btnReset" style="height:32px;padding:0 12px;">Reset</button>
+      </div>
+      <div class="view-pills" id="viewPills">
+        <button class="v-pill active" data-view="compact">Compact View</button>
+        <button class="v-pill" data-view="full">Full Excel Columns</button>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead id="tblHead"></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="rowCountLabel"></span>
+        <div class="pager" id="pager"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const state = {
+  data: [],
+  fileName: "",
+  activeTab: "NPD",
+  flag: "ALL",
+  brand: "ALL",
+  category: "ALL",
+  search: "",
+  view: "compact",
+  sortCol: "doi",
+  sortDir: "asc",
+  page: 1,
+  pageSize: 50
+};
+
+// ==================== PURE-JS OFFLINE XLSX & CSV READER ====================
+function readUint16LE(u8, off) { return u8[off] | (u8[off + 1] << 8); }
+function readUint32LE(u8, off) { return (u8[off] | (u8[off + 1] << 8) | (u8[off + 2] << 16) | (u8[off + 3] << 24)) >>> 0; }
+
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(u8);
+  writer.close();
+  const ab = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function unzipXlsxEntries(arrayBuffer) {
+  const u8 = new Uint8Array(arrayBuffer);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+    if (u8[i] === 0x50 && u8[i+1] === 0x4b && u8[i+2] === 0x05 && u8[i+3] === 0x06) {
+      eocd = i; break;
+    }
+  }
+  if (eocd === -1) throw new Error("Not a valid .xlsx (ZIP) file.");
+  const cdSize = readUint32LE(u8, eocd + 12);
+  const cdOffset = readUint32LE(u8, eocd + 16);
+
+  const files = {};
+  const td = new TextDecoder("utf-8");
+  let pos = cdOffset;
+  while (pos < cdOffset + cdSize) {
+    if (readUint32LE(u8, pos) !== 0x02014b50) break;
+    const method = readUint16LE(u8, pos + 10);
+    const compSize = readUint32LE(u8, pos + 20);
+    const nameLen = readUint16LE(u8, pos + 28);
+    const extraLen = readUint16LE(u8, pos + 30);
+    const commLen = readUint16LE(u8, pos + 32);
+    const lfhOffset = readUint32LE(u8, pos + 42);
+    const fileName = td.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commLen;
+
+    const lfhNameLen = readUint16LE(u8, lfhOffset + 26);
+    const lfhExtraLen = readUint16LE(u8, lfhOffset + 28);
+    const dataStart = lfhOffset + 30 + lfhNameLen + lfhExtraLen;
+    const raw = u8.subarray(dataStart, dataStart + compSize);
+
+    if (fileName.endsWith(".xml") || fileName.endsWith(".rels")) {
+      const out = method === 0 ? raw : (method === 8 ? await inflateRaw(raw) : null);
+      if (out) files[fileName.toLowerCase()] = td.decode(out);
+    }
+  }
+  return files;
+}
+
+function colRefToIndex(ref) {
+  const letters = ref.replace(/[0-9]/g, "");
+  let idx = 0;
+  for (let i = 0; i < letters.length; i++) idx = idx * 26 + (letters.charCodeAt(i) - 64);
+  return idx - 1;
+}
+
+function parseXml(xmlStr) {
+  return new DOMParser().parseFromString(xmlStr, "application/xml");
+}
+
+function parseSharedStrings(xmlStr) {
+  if (!xmlStr) return [];
+  const doc = parseXml(xmlStr);
+  const sis = doc.getElementsByTagName("si");
+  const out = [];
+  for (let i = 0; i < sis.length; i++) {
+    const ts = sis[i].getElementsByTagName("t");
+    let txt = "";
+    for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || "";
+    out.push(txt);
+  }
+  return out;
+}
+
+function parseWorksheet(xmlStr, sst) {
+  const doc = parseXml(xmlStr);
+  const rowEls = doc.getElementsByTagName("row");
+  const matrix = [];
+  for (let i = 0; i < rowEls.length; i++) {
+    const cells = rowEls[i].getElementsByTagName("c");
+    const rowArr = [];
+    for (let j = 0; j < cells.length; j++) {
+      const c = cells[j];
+      const ref = c.getAttribute("r");
+      const colIdx = ref ? colRefToIndex(ref) : j;
+      const t = c.getAttribute("t");
+      let val = "";
+      if (t === "inlineStr") {
+        const ts = c.getElementsByTagName("t");
+        for (let k = 0; k < ts.length; k++) val += ts[k].textContent || "";
+      } else {
+        const vEl = c.getElementsByTagName("v")[0];
+        const raw = vEl ? vEl.textContent : "";
+        if (t === "s") val = sst[Number(raw)] ?? "";
+        else if (t === "str" || t === "b") val = raw;
+        else val = raw === "" ? "" : (isNaN(Number(raw)) ? raw : Number(raw));
+      }
+      rowArr[colIdx] = val;
+    }
+    if (rowArr.some(v => v !== "" && v !== undefined)) matrix.push(rowArr);
+  }
+  return matrix;
+}
+
+async function parseXlsxFile(arrayBuffer) {
+  const files = await unzipXlsxEntries(arrayBuffer);
+  const sst = parseSharedStrings(files["xl/sharedstrings.xml"]);
+  const wbDoc = parseXml(files["xl/workbook.xml"]);
+  const relsDoc = parseXml(files["xl/_rels/workbook.xml.rels"]);
+
+  const relMap = {};
+  const rels = relsDoc.getElementsByTagName("Relationship");
+  for (let i = 0; i < rels.length; i++) {
+    const target = rels[i].getAttribute("Target").replace(/^\/+/, "").replace(/^xl\//i, "");
+    relMap[rels[i].getAttribute("Id")] = target.toLowerCase();
+  }
+
+  const sheetEls = wbDoc.getElementsByTagName("sheet");
+  const allRows = [];
+  for (let i = 0; i < sheetEls.length; i++) {
+    const name = sheetEls[i].getAttribute("name") || `Sheet${i+1}`;
+    const rid = sheetEls[i].getAttribute("r:id") || sheetEls[i].getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    const target = relMap[rid];
+    const xml = files["xl/" + target] || files[target];
+    if (!xml) continue;
+    const matrix = parseWorksheet(xml, sst);
+    if (matrix.length < 2) continue;
+    const headers = matrix[0].map(h => String(h ?? "").trim());
+    for (let r = 1; r < matrix.length; r++) {
+      const obj = {};
+      headers.forEach((h, idx) => { if (h) obj[h] = matrix[r][idx]; });
+      allRows.push({ sheetName: name, raw: obj });
+    }
+  }
+  return normalizeUploadedRows(allRows);
+}
+
+function parseCsvText(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+  const parseLine = line => {
+    const res = []; let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
+  };
+  if (lines.length < 2) throw new Error("CSV has no data rows.");
+  const headers = parseLine(lines[0]);
+  const allRows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseLine(lines[i]);
+    const obj = {};
+    headers.forEach((h, idx) => { if (h) obj[h] = vals[idx] ?? ""; });
+    allRows.push({ sheetName: "CSV", raw: obj });
+  }
+  return normalizeUploadedRows(allRows);
+}
+
+// ==================== EXCEL SCHEMA NORMALIZER ====================
+function normKey(k) { return String(k).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function numVal(v) {
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  const n = Number(String(v ?? "").replace(/,/g, "").trim());
+  return isFinite(n) ? n : 0;
+}
+function computeFlag(doi) {
+  if (doi > 180) return "Slow";
+  if (doi > 75) return "Normal";
+  if (doi >= 60) return "Watch List";
+  if (doi >= 50) return "Urgent";
+  return "Critical";
+}
+
+function normalizeUploadedRows(entries) {
+  if (!entries.length) throw new Error("No rows found in the uploaded file.");
+
+  const rows = entries.map(({ sheetName, raw }) => {
+    const m = {};
+    Object.keys(raw).forEach(k => { m[normKey(k)] = raw[k]; });
+    const pick = (...keys) => {
+      for (const k of keys) {
+        const nk = normKey(k);
+        if (m[nk] !== undefined && m[nk] !== "") return m[nk];
+      }
+      return undefined;
+    };
+
+    const rawLabel = String(pick("Label", "Type", "Product Type", "NPD Flag", "Segment") ?? "").trim();
+    let label = "Regular";
+    if (/npd/i.test(rawLabel) || (/^(yes|y|true|1)$/i.test(rawLabel)) || (!rawLabel && /npd/i.test(sheetName))) {
+      label = "NPD";
+    }
+
+    const stock = numVal(pick("Current closing stock", "Closing Stock", "Stock"));
+    const blinkitRR = numVal(pick("Blinkit RunRate", "Blinkit Run Rate", "Blinkit RR"));
+    const amazonRR = numVal(pick("Amazon RunRate", "Amazon Run Rate", "Amazon RR"));
+    const othersRR = numVal(pick("Others RunRate", "Others Run Rate", "Others RR", "Zepto RunRate", "Zepto RR"));
+
+    const rawTotalRR = pick("Total runrate", "Total RunRate", "Total Run Rate", "Total RR");
+    const totalRR = rawTotalRR !== undefined ? numVal(rawTotalRR) : Number((blinkitRR + amazonRR + othersRR).toFixed(2));
+
+    const rawDoi = pick("Days of Inventory left", "Days of Inventory", "DOI", "Days Left");
+    const doi = rawDoi !== undefined ? numVal(rawDoi) : (stock <= 0 ? 0 : (totalRR > 0 ? Number((stock / totalRR).toFixed(1)) : 999));
+
+    const rawFlag = pick("Flag", "Flagging", "Status");
+    let flag = rawFlag ? String(rawFlag).trim() : computeFlag(doi);
+    if (/watch/i.test(flag)) flag = "Watch List";
+    else if (/crit/i.test(flag)) flag = "Critical";
+    else if (/urg/i.test(flag)) flag = "Urgent";
+    else if (/norm/i.test(flag)) flag = "Normal";
+    else if (/slow/i.test(flag)) flag = "Slow";
+    else flag = computeFlag(doi);
+
+    return {
+      label,
+      sku: String(pick("SKU", "SKU Code") ?? ""),
+      basepack: String(pick("BASEPACK", "Basepack") ?? ""),
+      basepackCode: String(pick("Basepack Code", "BP Code") ?? ""),
+      desc: String(pick("Material Description", "Product Name", "Description") ?? ""),
+      brand: String(pick("Brand") ?? "Unassigned"),
+      category: String(pick("Category") ?? "Unassigned"),
+      stock,
+      blinkitOff: numVal(pick("Blinkit offtakes", "Blinkit Offtake")),
+      blinkitP3M: numVal(pick("Blinkit P3M")),
+      blinkitP1M: numVal(pick("Blinkit P1M")),
+      blinkitMTD: numVal(pick("Blinkit MTD")),
+      blinkitRR,
+      amazonOff: numVal(pick("Amazon offtakes", "Amazon Offtake")),
+      amazonP3M: numVal(pick("Amazon P3M")),
+      amazonP1M: numVal(pick("Amazon P1M")),
+      amazonMTD: numVal(pick("Amazon MTD")),
+      amazonRR,
+      othersOff: numVal(pick("Others offtakes", "Others Offtake", "Zepto offtakes")),
+      othersP3M: numVal(pick("Others P3M", "Zepto P3M")),
+      othersP1M: numVal(pick("Others P1M", "Zepto P1M")),
+      othersMTD: numVal(pick("Others MTD", "Zepto MTD")),
+      othersRR,
+      totalRR,
+      doi,
+      flag
+    };
+  }).filter(r => r.sku || r.desc || r.basepackCode);
+
+  if (!rows.length) throw new Error("No valid product rows matched the expected columns.");
+  return rows;
+}
+
+// ==================== DASHBOARD RENDERING ====================
+function fmtInt(n) { return Math.round(n).toLocaleString("en-IN"); }
+function fmtDec(n, d = 1) { return Number(n).toFixed(d); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function flagCls(f) { return "flg-" + f.replace(/\s+/g, ""); }
+
+function getTabRows() {
+  return state.data.filter(r => r.label === state.activeTab);
+}
+
+function getFilteredRows(tabRows) {
+  const q = state.search.trim().toLowerCase();
+  return tabRows.filter(r => {
+    if (state.flag !== "ALL" && r.flag !== state.flag) return false;
+    if (state.brand !== "ALL" && r.brand !== state.brand) return false;
+    if (state.category !== "ALL" && r.category !== state.category) return false;
+    if (q && !(
+      r.sku.toLowerCase().includes(q) ||
+      r.basepack.toLowerCase().includes(q) ||
+      r.basepackCode.toLowerCase().includes(q) ||
+      r.desc.toLowerCase().includes(q) ||
+      r.brand.toLowerCase().includes(q) ||
+      r.category.toLowerCase().includes(q)
+    )) return false;
+    return true;
+  });
+}
+
+function syncDropdowns(tabRows) {
+  const brands = [...new Set(tabRows.map(r => r.brand))].sort();
+  const cats = [...new Set(tabRows.map(r => r.category))].sort();
+
+  const bSel = document.getElementById("fltBrand");
+  bSel.innerHTML = `<option value="ALL">All Brands (${brands.length})</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+  bSel.value = brands.includes(state.brand) ? state.brand : "ALL";
+  state.brand = bSel.value;
+
+  const cSel = document.getElementById("fltCategory");
+  cSel.innerHTML = `<option value="ALL">All Categories (${cats.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  cSel.value = cats.includes(state.category) ? state.category : "ALL";
+  state.category = cSel.value;
+}
+
+function renderFlags(tabRows) {
+  const q = state.search.trim().toLowerCase();
+  const scoped = tabRows.filter(r =>
+    (state.brand === "ALL" || r.brand === state.brand) &&
+    (state.category === "ALL" || r.category === state.category) &&
+    (!q || r.sku.toLowerCase().includes(q) || r.basepack.toLowerCase().includes(q) || r.basepackCode.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q))
+  );
+
+  const buckets = [
+    { key: "ALL", label: "All", cls: "fp-ALL", hint: "" },
+    { key: "Critical", label: "Critical", cls: "fp-Critical", hint: "<50d" },
+    { key: "Urgent", label: "Urgent", cls: "fp-Urgent", hint: "50–60d" },
+    { key: "Watch List", label: "Watch List", cls: "fp-Watch", hint: "60–75d" },
+    { key: "Normal", label: "Normal", cls: "fp-Normal", hint: ">75d" },
+    { key: "Slow", label: "Slow", cls: "fp-Slow", hint: ">180d" }
+  ];
+
+  document.getElementById("flagBar").innerHTML = buckets.map(b => {
+    const cnt = b.key === "ALL" ? scoped.length : scoped.filter(r => r.flag === b.key).length;
+    const active = state.flag === b.key ? "active" : "";
+    return `
+      <button class="flag-pill ${b.cls} ${active}" onclick="selectFlag('${b.key}')">
+        <span class="cnt">${cnt}</span>
+        <span>${b.label}</span>
+        ${b.hint ? `<span style="font-size:10.5px;opacity:0.75;">(${b.hint})</span>` : ""}
+      </button>
+    `;
+  }).join("");
+}
+
+function selectFlag(f) {
+  state.flag = (state.flag === f && f !== "ALL") ? "ALL" : f;
+  state.page = 1;
+  renderDashboard();
+}
+
+function renderTable(filtered) {
+  const { sortCol, sortDir, view, page, pageSize } = state;
+  const sorted = [...filtered].sort((a, b) => {
+    const va = a[sortCol], vb = b[sortCol];
+    const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  state.page = safePage;
+  const start = (safePage - 1) * pageSize;
+  const slice = state.activeTab === "NPD" ? sorted : sorted.slice(start, start + pageSize);
+
+  const headEl = document.getElementById("tblHead");
+  const bodyEl = document.getElementById("tblBody");
+
+  if (view === "compact") {
+    headEl.innerHTML = `
+      <tr class="col-row" style="top:0;">
+        <th data-sort="sku">SKU</th>
+        <th data-sort="basepackCode">Basepack Code</th>
+        <th data-sort="desc">Material Description</th>
+        <th data-sort="brand">Brand</th>
+        <th data-sort="category">Category</th>
+        <th class="num" data-sort="stock">Closing Stock</th>
+        <th class="num" data-sort="blinkitRR">Blinkit RR</th>
+        <th class="num" data-sort="amazonRR">Amazon RR</th>
+        <th class="num" data-sort="othersRR">Others RR</th>
+        <th class="num" data-sort="totalRR">Total RunRate</th>
+        <th class="num" data-sort="doi">Days Left</th>
+        <th data-sort="flag">Flag</th>
+      </tr>
+    `;
+    bodyEl.innerHTML = slice.map(r => `
+      <tr>
+        <td><span class="code-chip">${esc(r.sku)}</span></td>
+        <td>${esc(r.basepackCode)}</td>
+        <td><strong>${esc(r.desc)}</strong></td>
+        <td>${esc(r.brand)}</td>
+        <td>${esc(r.category)}</td>
+        <td class="num"><strong>${fmtInt(r.stock)}</strong></td>
+        <td class="num">${fmtDec(r.blinkitRR, 2)}</td>
+        <td class="num">${fmtDec(r.amazonRR, 2)}</td>
+        <td class="num">${fmtDec(r.othersRR, 2)}</td>
+        <td class="num"><strong>${fmtDec(r.totalRR, 2)}</strong></td>
+        <td class="num"><strong>${fmtDec(r.doi, 1)}</strong></td>
+        <td><span class="badge ${flagCls(r.flag)}">${esc(r.flag)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
+  } else {
+    headEl.innerHTML = `
+      <tr class="grp-row">
+        <th colspan="8" class="sticky-col-1" style="text-align:left;background:#F1F5F9;">Product &amp; Stock</th>
+        <th colspan="5" class="grp-blk">Blinkit</th>
+        <th colspan="5" class="grp-amz">Amazon</th>
+        <th colspan="5" class="grp-oth">Others</th>
+        <th colspan="3" class="grp-tot">Inventory Runway</th>
+      </tr>
+      <tr class="col-row">
+        <th class="sticky-col-1" data-sort="sku">SKU</th>
+        <th class="sticky-col-2" data-sort="desc">Material Description</th>
+        <th data-sort="basepack">BASEPACK</th>
+        <th data-sort="basepackCode">Basepack Code</th>
+        <th data-sort="brand">Brand</th>
+        <th data-sort="category">Category</th>
+        <th class="num" data-sort="stock">Closing Stock</th>
+        <th data-sort="label">Label</th>
+        <th class="num" data-sort="blinkitOff">Offtakes</th>
+        <th class="num" data-sort="blinkitP3M">P3M</th>
+        <th class="num" data-sort="blinkitP1M">P1M</th>
+        <th class="num" data-sort="blinkitMTD">MTD</th>
+        <th class="num" data-sort="blinkitRR">RunRate</th>
+        <th class="num" data-sort="amazonOff">Offtakes</th>
+        <th class="num" data-sort="amazonP3M">P3M</th>
+        <th class="num" data-sort="amazonP1M">P1M</th>
+        <th class="num" data-sort="amazonMTD">MTD</th>
+        <th class="num" data-sort="amazonRR">RunRate</th>
+        <th class="num" data-sort="othersOff">Offtakes</th>
+        <th class="num" data-sort="othersP3M">P3M</th>
+        <th class="num" data-sort="othersP1M">P1M</th>
+        <th class="num" data-sort="othersMTD">MTD</th>
+        <th class="num" data-sort="othersRR">RunRate</th>
+        <th class="num" data-sort="totalRR">Total RunRate</th>
+        <th class="num" data-sort="doi">Days Left</th>
+        <th data-sort="flag">Flag</th>
+      </tr>
+    `;
+    bodyEl.innerHTML = slice.map(r => `
+      <tr>
+        <td class="sticky-col-1"><span class="code-chip">${esc(r.sku)}</span></td>
+        <td class="sticky-col-2"><strong>${esc(r.desc)}</strong></td>
+        <td>${esc(r.basepack)}</td>
+        <td>${esc(r.basepackCode)}</td>
+        <td>${esc(r.brand)}</td>
+        <td>${esc(r.category)}</td>
+        <td class="num"><strong>${fmtInt(r.stock)}</strong></td>
+        <td>${esc(r.label)}</td>
+        <td class="num">${fmtInt(r.blinkitOff)}</td>
+        <td class="num">${fmtInt(r.blinkitP3M)}</td>
+        <td class="num">${fmtInt(r.blinkitP1M)}</td>
+        <td class="num">${fmtInt(r.blinkitMTD)}</td>
+        <td class="num"><strong>${fmtDec(r.blinkitRR, 2)}</strong></td>
+        <td class="num">${fmtInt(r.amazonOff)}</td>
+        <td class="num">${fmtInt(r.amazonP3M)}</td>
+        <td class="num">${fmtInt(r.amazonP1M)}</td>
+        <td class="num">${fmtInt(r.amazonMTD)}</td>
+        <td class="num"><strong>${fmtDec(r.amazonRR, 2)}</strong></td>
+        <td class="num">${fmtInt(r.othersOff)}</td>
+        <td class="num">${fmtInt(r.othersP3M)}</td>
+        <td class="num">${fmtInt(r.othersP1M)}</td>
+        <td class="num">${fmtInt(r.othersMTD)}</td>
+        <td class="num"><strong>${fmtDec(r.othersRR, 2)}</strong></td>
+        <td class="num"><strong>${fmtDec(r.totalRR, 2)}</strong></td>
+        <td class="num"><strong>${fmtDec(r.doi, 1)}</strong></td>
+        <td><span class="badge ${flagCls(r.flag)}">${esc(r.flag)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="26" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
+  }
+
+  headEl.querySelectorAll("th[data-sort]").forEach(th => {
+    th.onclick = () => {
+      const col = th.dataset.sort;
+      if (state.sortCol === col) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      else {
+        state.sortCol = col;
+        state.sortDir = (col === "doi" || col === "sku" || col === "desc" || col === "brand") ? "asc" : "desc";
+      }
+      renderTable(getFilteredRows(getTabRows()));
+    };
+  });
+
+  const showFrom = sorted.length ? start + 1 : 0;
+  const showTo = state.activeTab === "NPD" ? sorted.length : Math.min(start + pageSize, sorted.length);
+  document.getElementById("rowCountLabel").textContent = `Showing ${showFrom}–${showTo} of ${sorted.length} ${state.activeTab} products`;
+
+  const pager = document.getElementById("pager");
+  if (state.activeTab === "NPD" || totalPages <= 1) {
+    pager.innerHTML = "";
+  } else {
+    pager.innerHTML = `
+      <button class="btn-outline" style="padding:3px 10px;" ${safePage <= 1 ? "disabled" : ""} onclick="goPage(${safePage - 1})">Prev</button>
+      <span>Page ${safePage} / ${totalPages}</span>
+      <button class="btn-outline" style="padding:3px 10px;" ${safePage >= totalPages ? "disabled" : ""} onclick="goPage(${safePage + 1})">Next</button>
+    `;
+  }
+}
+
+function goPage(p) {
+  state.page = p;
+  renderTable(getFilteredRows(getTabRows()));
+}
+
+function updateTabCounts() {
+  const npdCnt = state.data.filter(r => r.label === "NPD").length;
+  const regCnt = state.data.filter(r => r.label === "Regular").length;
+  document.getElementById("tabNpdBtn").textContent = `NPD (${npdCnt})`;
+  document.getElementById("tabRegBtn").textContent = `Other Products (${regCnt})`;
+}
+
+function renderDashboard() {
+  updateTabCounts();
+  document.getElementById("activeFileBadge").textContent = state.fileName;
+  const tabRows = getTabRows();
+  syncDropdowns(tabRows);
+  renderFlags(tabRows);
+  renderTable(getFilteredRows(tabRows));
+}
+
+function openDashboard() {
+  document.getElementById("uploadGate").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  renderDashboard();
+}
+
+async function handleFileUpload(file) {
+  if (!file) return;
+  const errEl = document.getElementById("uploadError");
+  errEl.style.display = "none";
+  try {
+    let parsed;
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      parsed = parseCsvText(await file.text());
+    } else {
+      parsed = await parseXlsxFile(await file.arrayBuffer());
+    }
+    state.data = parsed;
+    state.fileName = file.name;
+    state.flag = "ALL";
+    state.brand = "ALL";
+    state.category = "ALL";
+    state.search = "";
+    state.page = 1;
+    state.activeTab = parsed.some(r => r.label === "NPD") ? "NPD" : "Regular";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+    document.getElementById("fltSearch").value = "";
+    openDashboard();
+  } catch (err) {
+    errEl.textContent = "Could not read Excel file: " + (err.message || err);
+    errEl.style.display = "block";
+  }
+}
+
+// ==================== WIRE EVENTS ====================
+document.getElementById("btnBrowse").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("dropZone").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = e => handleFileUpload(e.target.files[0]);
+
+document.getElementById("btnUploadNew").onclick = () => document.getElementById("fileInputTop").click();
+document.getElementById("fileInputTop").onchange = e => handleFileUpload(e.target.files[0]);
+
+const dz = document.getElementById("dropZone");
+dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
+dz.ondragleave = () => dz.classList.remove("dragover");
+dz.ondrop = e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    state.activeTab = btn.dataset.tab;
+    state.flag = "ALL";
+    state.brand = "ALL";
+    state.category = "ALL";
+    state.page = 1;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("fltSearch").value = state.search;
+    renderDashboard();
+  };
+});
+
+document.getElementById("fltBrand").onchange = e => { state.brand = e.target.value; state.page = 1; renderDashboard(); };
+document.getElementById("fltCategory").onchange = e => { state.category = e.target.value; state.page = 1; renderDashboard(); };
+document.getElementById("fltSearch").oninput = e => { state.search = e.target.value; state.page = 1; renderDashboard(); };
+document.getElementById("btnReset").onclick = () => {
+  state.flag = "ALL"; state.brand = "ALL"; state.category = "ALL"; state.search = ""; state.page = 1;
+  document.getElementById("fltSearch").value = "";
+  renderDashboard();
+};
+document.querySelectorAll("#viewPills .v-pill").forEach(btn => {
+  btn.onclick = () => {
+    state.view = btn.dataset.view;
+    document.querySelectorAll("#viewPills .v-pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderTable(getFilteredRows(getTabRows()));
+  };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+Date,SKU,Product_Name,Category,Channel,Offtake_Qty,Revenue_INR
+2026-11-09,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,123,36777
+2026-11-10,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,109,32591
+2026-11-11,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,115,34385
+2026-11-12,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,113,33787
+2026-11-13,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,126,37674
+2026-11-14,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,124,37076
+2026-11-15,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,129,38571
+2026-11-16,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,110,32890
+2026-11-17,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,118,35282
+2026-11-18,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,109,32591
+2026-11-19,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,113,33787
+2026-11-20,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,120,35880
+2026-11-21,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,109,32591
+2026-11-22,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,113,33787
+2026-11-23,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,124,37076
+2026-11-24,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,121,36179
+2026-11-25,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,113,33787
+2026-11-26,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,122,36478
+2026-11-27,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,127,37973
+2026-11-28,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,108,32292
+2026-11-29,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,127,37973
+2026-11-30,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,125,37375
+2026-12-01,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,116,34684
+2026-12-02,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,168,50232
+2026-12-03,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,General Trade,196,58604
+2026-12-04,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,Modern Trade,174,52026
+2026-12-05,NPD-101,Lacto Calamine Hydra Gel 50g,Skincare,E-Commerce,165,49335
+2026-11-09,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,90,31410
+2026-11-10,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,89,31061
+2026-11-11,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,86,30014
+2026-11-12,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,93,32457
+2026-11-13,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,83,28967
+2026-11-14,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,86,30014
+2026-11-15,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,91,31759
+2026-11-16,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,87,30363
+2026-11-17,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,91,31759
+2026-11-18,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,86,30014
+2026-11-19,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,88,30712
+2026-11-20,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,77,26873
+2026-11-21,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,80,27920
+2026-11-22,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,81,28269
+2026-11-23,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,78,27222
+2026-11-24,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,80,27920
+2026-11-25,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,78,27222
+2026-11-26,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,81,28269
+2026-11-27,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,87,30363
+2026-11-28,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,83,28967
+2026-11-29,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,83,28967
+2026-11-30,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,80,27920
+2026-12-01,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,81,28269
+2026-12-02,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,97,33853
+2026-12-03,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,General Trade,92,32108
+2026-12-04,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,Modern Trade,91,31759
+2026-12-05,NPD-102,Littles Organic Baby Wash 200ml,Baby Care,E-Commerce,83,28967
+2026-11-09,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,263,19725
+2026-11-10,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,247,18525
+2026-11-11,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,243,18225
+2026-11-12,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,249,18675
+2026-11-13,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,256,19200
+2026-11-14,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,253,18975
+2026-11-15,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,227,17025
+2026-11-16,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,218,16350
+2026-11-17,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,231,17325
+2026-11-18,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,229,17175
+2026-11-19,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,226,16950
+2026-11-20,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,261,19575
+2026-11-21,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,258,19350
+2026-11-22,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,231,17325
+2026-11-23,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,247,18525
+2026-11-24,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,235,17625
+2026-11-25,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,260,19500
+2026-11-26,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,238,17850
+2026-11-27,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,229,17175
+2026-11-28,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,228,17100
+2026-11-29,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,243,18225
+2026-11-30,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,229,17175
+2026-12-01,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,244,18300
+2026-12-02,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,264,19800
+2026-12-03,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,General Trade,240,18000
+2026-12-04,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,Modern Trade,231,17325
+2026-12-05,NPD-103,Tetmosol Herbal Soap 100g,Personal Care,E-Commerce,269,20175
+2026-11-09,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,51,30549
+2026-11-10,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,56,33544
+2026-11-11,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,58,34742
+2026-11-12,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,54,32346
+2026-11-13,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,50,29950
+2026-11-14,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,54,32346
+2026-11-15,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,60,35940
+2026-11-16,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,55,32945
+2026-11-17,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,60,35940
+2026-11-18,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,59,35341
+2026-11-19,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,50,29950
+2026-11-20,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,57,34143
+2026-11-21,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,57,34143
+2026-11-22,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,55,32945
+2026-11-23,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,52,31148
+2026-11-24,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,57,34143
+2026-11-25,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,51,30549
+2026-11-26,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,54,32346
+2026-11-27,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,54,32346
+2026-11-28,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,60,35940
+2026-11-29,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,59,35341
+2026-11-30,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,52,31148
+2026-12-01,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,55,32945
+2026-12-02,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,51,30549
+2026-12-03,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,General Trade,60,35940
+2026-12-04,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,Modern Trade,59,35341
+2026-12-05,NPD-104,Polycell Vitamin C Serum 30ml,Skincare,E-Commerce,53,31747
+2026-11-09,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,95,42750
+2026-11-10,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,91,40950
+2026-11-11,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,95,42750
+2026-11-12,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,91,40950
+2026-11-13,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,81,36450
+2026-11-14,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,87,39150
+2026-11-15,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,81,36450
+2026-11-16,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,98,44100
+2026-11-17,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,97,43650
+2026-11-18,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,96,43200
+2026-11-19,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,87,39150
+2026-11-20,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,82,36900
+2026-11-21,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,97,43650
+2026-11-22,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,98,44100
+2026-11-23,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,83,37350
+2026-11-24,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,90,40500
+2026-11-25,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,82,36900
+2026-11-26,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,95,42750
+2026-11-27,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,95,42750
+2026-11-28,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,83,37350
+2026-11-29,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,90,40500
+2026-11-30,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,91,40950
+2026-12-01,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,86,38700
+2026-12-02,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,92,41400
+2026-12-03,NPD-105,i-Activ Immunity Gummies 30s,Wellness,General Trade,84,37800
+2026-12-04,NPD-105,i-Activ Immunity Gummies 30s,Wellness,Modern Trade,81,36450
+2026-12-05,NPD-105,i-Activ Immunity Gummies 30s,Wellness,E-Commerce,86,38700
+2026-11-09,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,462,22176
+2026-11-10,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,433,20784
+2026-11-11,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,415,19920
+2026-11-12,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,421,20208
+2026-11-13,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,388,18624
+2026-11-14,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,397,19056
+2026-11-15,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,406,19488
+2026-11-16,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,427,20496
+2026-11-17,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,397,19056
+2026-11-18,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,396,19008
+2026-11-19,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,384,18432
+2026-11-20,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,431,20688
+2026-11-21,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,397,19056
+2026-11-22,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,454,21792
+2026-11-23,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,450,21600
+2026-11-24,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,384,18432
+2026-11-25,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,398,19104
+2026-11-26,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,434,20832
+2026-11-27,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,396,19008
+2026-11-28,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,389,18672
+2026-11-29,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,457,21936
+2026-11-30,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,426,20448
+2026-12-01,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,418,20064
+2026-12-02,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,479,22992
+2026-12-03,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,General Trade,481,23088
+2026-12-04,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,Modern Trade,426,20448
+2026-12-05,NPD-106,Saridon Rapid Action 10s,OTC Healthcare,E-Commerce,417,20016
+2026-11-09,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,68,13260
+2026-11-10,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,67,13065
+2026-11-11,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,71,13845
+2026-11-12,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,60,11700
+2026-11-13,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,64,12480
+2026-11-14,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,63,12285
+2026-11-15,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,70,13650
+2026-11-16,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,62,12090
+2026-11-17,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,61,11895
+2026-11-18,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,64,12480
+2026-11-19,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,64,12480
+2026-11-20,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,62,12090
+2026-11-21,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,62,12090
+2026-11-22,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,71,13845
+2026-11-23,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,64,12480
+2026-11-24,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,70,13650
+2026-11-25,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,66,12870
+2026-11-26,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,59,11505
+2026-11-27,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,71,13845
+2026-11-28,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,69,13455
+2026-11-29,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,71,13845
+2026-11-30,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,71,13845
+2026-12-01,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,70,13650
+2026-12-02,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,67,13065
+2026-12-03,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,General Trade,71,13845
+2026-12-04,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,Modern Trade,67,13065
+2026-12-05,NPD-107,Sloan's Pain Relief Roll-On 50ml,OTC Healthcare,E-Commerce,70,13650
+2026-11-09,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,71,11360
+2026-11-10,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,79,12640
+2026-11-11,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,74,11840
+2026-11-12,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,74,11840
+2026-11-13,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,82,13120
+2026-11-14,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,82,13120
+2026-11-15,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,76,12160
+2026-11-16,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,78,12480
+2026-11-17,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,70,11200
+2026-11-18,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,72,11520
+2026-11-19,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,82,13120
+2026-11-20,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,76,12160
+2026-11-21,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,76,12160
+2026-11-22,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,79,12640
+2026-11-23,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,68,10880
+2026-11-24,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,76,12160
+2026-11-25,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,75,12000
+2026-11-26,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,80,12800
+2026-11-27,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,70,11200
+2026-11-28,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,82,13120
+2026-11-29,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,69,11040
+2026-11-30,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,70,11200
+2026-12-01,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,76,12160
+2026-12-02,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,107,17120
+2026-12-03,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,General Trade,98,15680
+2026-12-04,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,Modern Trade,96,15360
+2026-12-05,NPD-108,Boing Electrolyte Hydration Mix,Nutrition,E-Commerce,112,17920
+2026-11-09,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,108,14580
+2026-11-10,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,112,15120
+2026-11-11,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,111,14985
+2026-11-12,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,120,16200
+2026-11-13,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,103,13905
+2026-11-14,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,115,15525
+2026-11-15,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,104,14040
+2026-11-16,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,108,14580
+2026-11-17,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,114,15390
+2026-11-18,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,106,14310
+2026-11-19,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,106,14310
+2026-11-20,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,116,15660
+2026-11-21,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,101,13635
+2026-11-22,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,109,14715
+2026-11-23,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,121,16335
+2026-11-24,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,121,16335
+2026-11-25,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,101,13635
+2026-11-26,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,104,14040
+2026-11-27,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,105,14175
+2026-11-28,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,120,16200
+2026-11-29,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,118,15930
+2026-11-30,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,118,15930
+2026-12-01,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,107,14445
+2026-12-02,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,107,14445
+2026-12-03,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,General Trade,122,16470
+2026-12-04,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,Modern Trade,119,16065
+2026-12-05,NPD-109,NatuRelief Cough Syrup 100ml,OTC Healthcare,E-Commerce,117,15795
+2026-11-09,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,43,17157
+2026-11-10,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,38,15162
+2026-11-11,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,41,16359
+2026-11-12,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,44,17556
+2026-11-13,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,37,14763
+2026-11-14,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,37,14763
+2026-11-15,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,37,14763
+2026-11-16,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,40,15960
+2026-11-17,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,38,15162
+2026-11-18,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,41,16359
+2026-11-19,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,42,16758
+2026-11-20,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,38,15162
+2026-11-21,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,41,16359
+2026-11-22,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,38,15162
+2026-11-23,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,40,15960
+2026-11-24,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,43,17157
+2026-11-25,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,43,17157
+2026-11-26,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,37,14763
+2026-11-27,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,39,15561
+2026-11-28,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,38,15162
+2026-11-29,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,36,14364
+2026-11-30,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,42,16758
+2026-12-01,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,41,16359
+2026-12-02,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,37,14763
+2026-12-03,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,General Trade,41,16359
+2026-12-04,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,Modern Trade,40,15960
+2026-12-05,NPD-110,Kamiloskin Barrier Cream 75g,Skincare,E-Commerce,39,15561
+2026-11-09,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,38,16150
+2026-11-10,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,35,14875
+2026-11-11,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,37,15725
+2026-11-12,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,36,15300
+2026-11-13,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,33,14025
+2026-11-14,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,32,13600
+2026-11-15,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,34,14450
+2026-11-16,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,38,16150
+2026-11-17,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,37,15725
+2026-11-18,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,38,16150
+2026-11-19,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,38,16150
+2026-11-20,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,33,14025
+2026-11-21,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,33,14025
+2026-11-22,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,32,13600
+2026-11-23,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,37,15725
+2026-11-24,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,38,16150
+2026-11-25,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,34,14450
+2026-11-26,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,36,15300
+2026-11-27,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,33,14025
+2026-11-28,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,38,16150
+2026-11-29,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,38,16150
+2026-11-30,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,38,16150
+2026-12-01,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,37,15725
+2026-12-02,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,38,16150
+2026-12-03,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,General Trade,32,13600
+2026-12-04,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,Modern Trade,37,15725
+2026-12-05,NPD-111,JollyGut Probiotic Drops 15ml,Baby Care,E-Commerce,34,14450
+2026-11-09,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-10,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-11,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-12,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-13,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-14,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-15,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-16,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-17,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-18,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-19,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-20,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-21,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-22,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-23,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-24,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-25,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-26,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-27,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-11-28,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-11-29,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-11-30,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-12-01,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-12-02,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
+2026-12-03,NPD-112,Dermacool Prickly Heat Mist,Personal Care,General Trade,0,0
+2026-12-04,NPD-112,Dermacool Prickly Heat Mist,Personal Care,Modern Trade,0,0
+2026-12-05,NPD-112,Dermacool Prickly Heat Mist,Personal Care,E-Commerce,0,0
