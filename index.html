@@ -120,9 +120,6 @@
     color: #FFFFFF;
     padding: 10px 22px 0;
     border-bottom: 2px solid var(--blue);
-    position: sticky;
-    top: 0;
-    z-index: 40;
   }
   .topbar-row {
     display: flex;
@@ -287,7 +284,6 @@
   }
   .table-scroll {
     overflow-x: auto;
-    max-height: calc(100vh - 255px);
   }
   table {
     width: 100%;
@@ -296,9 +292,6 @@
     font-size: 12px;
   }
   thead th {
-    position: sticky;
-    top: 0;
-    z-index: 5;
     background: #F8FAFC;
     border-bottom: 1px solid var(--border);
     padding: 8px 10px;
@@ -310,8 +303,9 @@
     cursor: pointer;
     user-select: none;
   }
+  thead th:hover { color: var(--text); }
+  thead th.sorted { color: var(--navy); background: #EFF4F8; }
   thead tr.grp-row th {
-    top: 0;
     padding: 5px 10px;
     text-align: center;
     font-size: 10.5px;
@@ -319,7 +313,6 @@
     letter-spacing: 0.4px;
     cursor: default;
   }
-  thead tr.col-row th { top: 26px; }
   thead th.num, tbody td.num { text-align: right; }
 
   .grp-blk { background: #FEF9E7 !important; color: #9A6700 !important; border-bottom: 2px solid #F2C811 !important; }
@@ -334,11 +327,6 @@
     background: #FFFFFF;
   }
   tbody tr:hover td { background: #F8FAFC; }
-
-  .sticky-col-1 { position: sticky; left: 0; z-index: 3; }
-  thead th.sticky-col-1 { z-index: 8; }
-  .sticky-col-2 { position: sticky; left: 82px; z-index: 3; border-right: 1px solid var(--border); }
-  thead th.sticky-col-2 { z-index: 8; }
 
   .code-chip {
     font-family: Consolas, monospace;
@@ -987,25 +975,28 @@ function renderTable(filtered) {
   const headEl = document.getElementById("tblHead");
   const bodyEl = document.getElementById("tblBody");
 
+  const sortArrow = col => state.sortCol === col ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
+  const thAttr = (col, cls = "") => `class="${cls} ${state.sortCol === col ? "sorted" : ""}" data-sort="${col}"`;
+
   if (view === "compact") {
     headEl.innerHTML = `
-      <tr class="col-row" style="top:0;">
-        <th data-sort="sku">SKU</th>
-        <th data-sort="basepackCode">Basepack Code</th>
-        <th data-sort="desc">Material Description</th>
-        <th data-sort="brand">Brand</th>
-        <th data-sort="category">Category</th>
-        <th class="num" data-sort="stock">Closing Stock</th>
-        <th class="num" data-sort="blinkitRR">Blinkit RR</th>
-        <th class="num" data-sort="amazonRR">Amazon RR</th>
-        <th class="num" data-sort="othersRR">Others RR</th>
-        <th class="num" data-sort="totalRR">Total RunRate</th>
-        <th class="num" data-sort="doi">Days Left</th>
-        <th data-sort="flag">Flag</th>
+      <tr>
+        <th ${thAttr("sku")}>SKU${sortArrow("sku")}</th>
+        <th ${thAttr("basepackCode")}>Basepack Code${sortArrow("basepackCode")}</th>
+        <th ${thAttr("desc")}>Material Description${sortArrow("desc")}</th>
+        <th ${thAttr("brand")}>Brand${sortArrow("brand")}</th>
+        <th ${thAttr("category")}>Category${sortArrow("category")}</th>
+        <th ${thAttr("stock", "num")}>Closing Stock${sortArrow("stock")}</th>
+        <th ${thAttr("blinkitRR", "num")}>Blinkit RR${sortArrow("blinkitRR")}</th>
+        <th ${thAttr("amazonRR", "num")}>Amazon RR${sortArrow("amazonRR")}</th>
+        <th ${thAttr("othersRR", "num")}>Others RR${sortArrow("othersRR")}</th>
+        <th ${thAttr("totalRR", "num")}>Total RunRate${sortArrow("totalRR")}</th>
+        <th ${thAttr("doi", "num")}>Days Left${sortArrow("doi")}</th>
+        <th ${thAttr("flag")}>Flag${sortArrow("flag")}</th>
       </tr>
     `;
     bodyEl.innerHTML = slice.map(r => `
-      <tr onclick="openSkuDrill('${esc(r.sku)}')">
+      <tr data-sku="${esc(r.sku)}">
         <td><span class="code-chip sku-link">${esc(r.sku)}</span></td>
         <td>${esc(r.basepackCode)}</td>
         <td><strong>${esc(r.desc)}</strong></td>
@@ -1023,45 +1014,45 @@ function renderTable(filtered) {
   } else {
     headEl.innerHTML = `
       <tr class="grp-row">
-        <th colspan="8" class="sticky-col-1" style="text-align:left;background:#F1F5F9;">Product &amp; Stock</th>
+        <th colspan="8" style="text-align:left;background:#F1F5F9;">Product &amp; Stock</th>
         <th colspan="5" class="grp-blk">Blinkit</th>
         <th colspan="5" class="grp-amz">Amazon</th>
         <th colspan="5" class="grp-oth">Others</th>
         <th colspan="3" class="grp-tot">Inventory Runway</th>
       </tr>
-      <tr class="col-row">
-        <th class="sticky-col-1" data-sort="sku">SKU</th>
-        <th class="sticky-col-2" data-sort="desc">Material Description</th>
-        <th data-sort="basepack">BASEPACK</th>
-        <th data-sort="basepackCode">Basepack Code</th>
-        <th data-sort="brand">Brand</th>
-        <th data-sort="category">Category</th>
-        <th class="num" data-sort="stock">Closing Stock</th>
-        <th data-sort="label">Label</th>
-        <th class="num" data-sort="blinkitOff">Offtakes</th>
-        <th class="num" data-sort="blinkitP3M">P3M</th>
-        <th class="num" data-sort="blinkitP1M">P1M</th>
-        <th class="num" data-sort="blinkitMTD">MTD</th>
-        <th class="num" data-sort="blinkitRR">RunRate</th>
-        <th class="num" data-sort="amazonOff">Offtakes</th>
-        <th class="num" data-sort="amazonP3M">P3M</th>
-        <th class="num" data-sort="amazonP1M">P1M</th>
-        <th class="num" data-sort="amazonMTD">MTD</th>
-        <th class="num" data-sort="amazonRR">RunRate</th>
-        <th class="num" data-sort="othersOff">Offtakes</th>
-        <th class="num" data-sort="othersP3M">P3M</th>
-        <th class="num" data-sort="othersP1M">P1M</th>
-        <th class="num" data-sort="othersMTD">MTD</th>
-        <th class="num" data-sort="othersRR">RunRate</th>
-        <th class="num" data-sort="totalRR">Total RunRate</th>
-        <th class="num" data-sort="doi">Days Left</th>
-        <th data-sort="flag">Flag</th>
+      <tr>
+        <th ${thAttr("sku")}>SKU${sortArrow("sku")}</th>
+        <th ${thAttr("desc")}>Material Description${sortArrow("desc")}</th>
+        <th ${thAttr("basepack")}>BASEPACK${sortArrow("basepack")}</th>
+        <th ${thAttr("basepackCode")}>Basepack Code${sortArrow("basepackCode")}</th>
+        <th ${thAttr("brand")}>Brand${sortArrow("brand")}</th>
+        <th ${thAttr("category")}>Category${sortArrow("category")}</th>
+        <th ${thAttr("stock", "num")}>Closing Stock${sortArrow("stock")}</th>
+        <th ${thAttr("label")}>Label${sortArrow("label")}</th>
+        <th ${thAttr("blinkitOff", "num")}>Offtakes${sortArrow("blinkitOff")}</th>
+        <th ${thAttr("blinkitP3M", "num")}>P3M${sortArrow("blinkitP3M")}</th>
+        <th ${thAttr("blinkitP1M", "num")}>P1M${sortArrow("blinkitP1M")}</th>
+        <th ${thAttr("blinkitMTD", "num")}>MTD${sortArrow("blinkitMTD")}</th>
+        <th ${thAttr("blinkitRR", "num")}>RunRate${sortArrow("blinkitRR")}</th>
+        <th ${thAttr("amazonOff", "num")}>Offtakes${sortArrow("amazonOff")}</th>
+        <th ${thAttr("amazonP3M", "num")}>P3M${sortArrow("amazonP3M")}</th>
+        <th ${thAttr("amazonP1M", "num")}>P1M${sortArrow("amazonP1M")}</th>
+        <th ${thAttr("amazonMTD", "num")}>MTD${sortArrow("amazonMTD")}</th>
+        <th ${thAttr("amazonRR", "num")}>RunRate${sortArrow("amazonRR")}</th>
+        <th ${thAttr("othersOff", "num")}>Offtakes${sortArrow("othersOff")}</th>
+        <th ${thAttr("othersP3M", "num")}>P3M${sortArrow("othersP3M")}</th>
+        <th ${thAttr("othersP1M", "num")}>P1M${sortArrow("othersP1M")}</th>
+        <th ${thAttr("othersMTD", "num")}>MTD${sortArrow("othersMTD")}</th>
+        <th ${thAttr("othersRR", "num")}>RunRate${sortArrow("othersRR")}</th>
+        <th ${thAttr("totalRR", "num")}>Total RunRate${sortArrow("totalRR")}</th>
+        <th ${thAttr("doi", "num")}>Days Left${sortArrow("doi")}</th>
+        <th ${thAttr("flag")}>Flag${sortArrow("flag")}</th>
       </tr>
     `;
     bodyEl.innerHTML = slice.map(r => `
-      <tr onclick="openSkuDrill('${esc(r.sku)}')">
-        <td class="sticky-col-1"><span class="code-chip sku-link">${esc(r.sku)}</span></td>
-        <td class="sticky-col-2"><strong>${esc(r.desc)}</strong></td>
+      <tr data-sku="${esc(r.sku)}">
+        <td><span class="code-chip sku-link">${esc(r.sku)}</span></td>
+        <td><strong>${esc(r.desc)}</strong></td>
         <td>${esc(r.basepack)}</td>
         <td>${esc(r.basepackCode)}</td>
         <td>${esc(r.brand)}</td>
@@ -1089,6 +1080,10 @@ function renderTable(filtered) {
       </tr>
     `).join("") || `<tr><td colspan="26" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
   }
+
+  bodyEl.querySelectorAll("tr[data-sku]").forEach(tr => {
+    tr.onclick = () => openSkuDrill(tr.dataset.sku);
+  });
 
   headEl.querySelectorAll("th[data-sort]").forEach(th => {
     th.onclick = () => {
@@ -1164,11 +1159,13 @@ function openSkuDrill(sku) {
   }
   state.selectedSku = sku;
   renderDashboard();
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
 }
 
 function closeSkuDrill() {
   state.selectedSku = null;
   renderDashboard();
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
 }
 
 function stepSkuDrill(delta) {
