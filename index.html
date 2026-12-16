@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NPD &amp; Regular Inventory Tracker</title>
+<meta name="description" content="Interactive inventory, run-rate, and days-of-inventory tracker for processed Amazon, Blinkit, and Zepto Excel files." />
+<meta property="og:title" content="NPD &amp; Regular Inventory Tracker" />
+<meta property="og:description" content="Interactive inventory, run-rate, and days-of-inventory tracker for processed Amazon, Blinkit, and Zepto Excel files." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
 <style>
   :root {
     --bg: #F5F6F8;
@@ -18,6 +23,7 @@
     --watch-fg: #946200;--watch-bg: #FEFBE8;--watch-bd: #FDE68A;
     --norm-fg: #067647; --norm-bg: #ECFDF3; --norm-bd: #ABEFC6;
     --slow-fg: #175CD3; --slow-bg: #EFF8FF; --slow-bd: #B2DDFF;
+    --other-fg: #475467;--other-bg: #F2F4F7; --other-bd: #D0D5DD;
     --radius: 8px;
   }
 
@@ -44,7 +50,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: 0 12px 32px rgba(19, 34, 56, 0.14);
-    max-width: 540px;
+    max-width: 560px;
     width: 100%;
     padding: 30px;
     text-align: center;
@@ -65,6 +71,7 @@
     font-size: 12px;
     display: grid;
     place-items: center;
+    flex-shrink: 0;
   }
   .drop-zone {
     border: 2px dashed #CBD5E1;
@@ -101,6 +108,7 @@
     cursor: pointer;
   }
   .btn-outline:hover { background: #F8FAFC; }
+  .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
   .err-msg {
     color: var(--crit-fg);
     background: var(--crit-bg);
@@ -224,6 +232,8 @@
   .flag-pill.active.fp-Normal { background: var(--norm-bg); border-color: var(--norm-fg); color: var(--norm-fg); }
   .flag-pill.fp-Slow .cnt { color: var(--slow-fg); }
   .flag-pill.active.fp-Slow { background: var(--slow-bg); border-color: var(--slow-fg); color: var(--slow-fg); }
+  .flag-pill.fp-Other .cnt { color: var(--other-fg); }
+  .flag-pill.active.fp-Other { background: var(--other-bg); border-color: var(--other-fg); color: var(--other-fg); }
 
   /* Filter Strip */
   .filters {
@@ -253,7 +263,7 @@
     font-size: 12.5px;
     color: var(--text);
   }
-  .flt-input { min-width: 240px; }
+  .flt-input { min-width: 260px; }
   .view-pills {
     display: inline-flex;
     background: #F1F5F9;
@@ -315,9 +325,9 @@
   }
   thead th.num, tbody td.num { text-align: right; }
 
-  .grp-blk { background: #FEF9E7 !important; color: #9A6700 !important; border-bottom: 2px solid #F2C811 !important; }
   .grp-amz { background: #FFF4E5 !important; color: #B45309 !important; border-bottom: 2px solid #FF9900 !important; }
-  .grp-oth { background: #F5F3FF !important; color: #5B21B6 !important; border-bottom: 2px solid #7C3AED !important; }
+  .grp-blk { background: #FEF9E7 !important; color: #9A6700 !important; border-bottom: 2px solid #F2C811 !important; }
+  .grp-zep { background: #F5F3FF !important; color: #5B21B6 !important; border-bottom: 2px solid #7C3AED !important; }
   .grp-tot { background: #EFF6FC !important; color: #005A9E !important; border-bottom: 2px solid #0078D4 !important; }
 
   tbody td {
@@ -348,6 +358,7 @@
   .flg-WatchList { background: var(--watch-bg); color: var(--watch-fg); }
   .flg-Normal { background: var(--norm-bg); color: var(--norm-fg); }
   .flg-Slow { background: var(--slow-bg); color: var(--slow-fg); }
+  .flg-Other { background: var(--other-bg); color: var(--other-fg); }
 
   .table-footer {
     display: flex;
@@ -503,8 +514,8 @@
 
     <div class="drop-zone" id="dropZone">
       <div style="font-size:30px;margin-bottom:6px;">📄</div>
-      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Drop Excel file here or click to browse</div>
-      <div style="font-size:11.5px;color:var(--muted);">Reads <code>NPD</code> &amp; <code>Regular</code> rows directly from your file (no hardcoded data)</div>
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Drop processed Excel file here or click to browse</div>
+      <div style="font-size:11.5px;color:var(--muted);">Reads precomputed Amazon, Blinkit &amp; Zepto metrics, RunRate, DOI &amp; Flag directly</div>
       <input type="file" id="fileInput" accept=".xlsx,.csv" style="display:none;">
     </div>
 
@@ -542,8 +553,8 @@
       <div class="filters">
         <div class="filter-left">
           <select class="flt-select" id="fltBrand"></select>
-          <select class="flt-select" id="fltCategory"></select>
-          <input class="flt-input" id="fltSearch" type="text" placeholder="Search SKU, Basepack, Product, Brand...">
+          <select class="flt-select" id="fltCategory" style="display:none;"></select>
+          <input class="flt-input" id="fltSearch" type="text" placeholder="Search Basepack, Code, ASIN, Blinkit/Zepto, Product, Brand...">
           <button class="btn-outline" id="btnReset" style="height:32px;padding:0 12px;">Reset</button>
         </div>
         <div class="view-pills" id="viewPills">
@@ -572,7 +583,7 @@
       <div class="drill-nav">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button class="btn-outline" id="btnBackList">← Back to List</button>
-          <select class="flt-select" id="drillSkuSelect" style="min-width:280px;font-weight:600;"></select>
+          <select class="flt-select" id="drillSkuSelect" style="min-width:300px;font-weight:600;"></select>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button class="btn-outline" id="btnPrevSku">◀ Prev</button>
@@ -595,12 +606,12 @@
       </div>
 
       <div class="card-box" style="margin-bottom:12px;">
-        <h3 class="card-ttl">Platform Breakdown (From Excel)</h3>
+        <h3 class="card-ttl">Platform Breakdown (Precomputed From Excel)</h3>
         <div style="overflow-x:auto;" id="drillPlatTable"></div>
       </div>
 
       <div class="card-box">
-        <h3 class="card-ttl" id="drillPeersTitle">Other SKUs in Same Brand</h3>
+        <h3 class="card-ttl" id="drillPeersTitle">Other Products in Same Brand</h3>
         <div class="peer-grid" id="drillPeers"></div>
       </div>
     </div>
@@ -611,6 +622,7 @@
 const state = {
   data: [],
   fileName: "",
+  hasCategory: false,
   activeTab: "NPD",
   flag: "ALL",
   brand: "ALL",
@@ -621,7 +633,7 @@ const state = {
   sortDir: "asc",
   page: 1,
   pageSize: 50,
-  selectedSku: null
+  selectedId: null
 };
 
 // ==================== PURE-JS OFFLINE XLSX & CSV READER ====================
@@ -687,16 +699,27 @@ function parseXml(xmlStr) {
   return new DOMParser().parseFromString(xmlStr, "application/xml");
 }
 
+function extractXmlText(el) {
+  let txt = "";
+  for (let i = 0; i < el.childNodes.length; i++) {
+    const child = el.childNodes[i];
+    if (child.nodeType === 1) {
+      const name = child.localName || child.nodeName;
+      if (name === "rPh") continue;
+      if (name === "t") txt += child.textContent || "";
+      else txt += extractXmlText(child);
+    }
+  }
+  return txt;
+}
+
 function parseSharedStrings(xmlStr) {
   if (!xmlStr) return [];
   const doc = parseXml(xmlStr);
   const sis = doc.getElementsByTagName("si");
   const out = [];
   for (let i = 0; i < sis.length; i++) {
-    const ts = sis[i].getElementsByTagName("t");
-    let txt = "";
-    for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || "";
-    out.push(txt);
+    out.push(extractXmlText(sis[i]));
   }
   return out;
 }
@@ -715,13 +738,12 @@ function parseWorksheet(xmlStr, sst) {
       const t = c.getAttribute("t");
       let val = "";
       if (t === "inlineStr") {
-        const ts = c.getElementsByTagName("t");
-        for (let k = 0; k < ts.length; k++) val += ts[k].textContent || "";
+        val = extractXmlText(c);
       } else {
         const vEl = c.getElementsByTagName("v")[0];
         const raw = vEl ? vEl.textContent : "";
         if (t === "s") val = sst[Number(raw)] ?? "";
-        else if (t === "str" || t === "b") val = raw;
+        else if (t === "str" || t === "b" || t === "e") val = raw;
         else val = raw === "" ? "" : (isNaN(Number(raw)) ? raw : Number(raw));
       }
       rowArr[colIdx] = val;
@@ -729,6 +751,25 @@ function parseWorksheet(xmlStr, sst) {
     if (rowArr.some(v => v !== "" && v !== undefined)) matrix.push(rowArr);
   }
   return matrix;
+}
+
+function findHeaderRowIndex(matrix) {
+  const markers = new Set(["basepack", "basepackcode", "materialdescription", "currentclosingstock", "totalrunrate", "daysofinventoryleft", "flag"]);
+  const limit = Math.min(matrix.length, 6);
+  let bestIdx = 0;
+  let bestScore = -1;
+  for (let r = 0; r < limit; r++) {
+    let score = 0;
+    for (let c = 0; c < matrix[r].length; c++) {
+      const nk = normKey(matrix[r][c] ?? "");
+      if (markers.has(nk)) score++;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = r;
+    }
+  }
+  return bestScore >= 2 ? bestIdx : 0;
 }
 
 async function parseXlsxFile(arrayBuffer) {
@@ -754,8 +795,17 @@ async function parseXlsxFile(arrayBuffer) {
     if (!xml) continue;
     const matrix = parseWorksheet(xml, sst);
     if (matrix.length < 2) continue;
-    const headers = matrix[0].map(h => String(h ?? "").trim());
-    for (let r = 1; r < matrix.length; r++) {
+    const hdrIdx = findHeaderRowIndex(matrix);
+    const headers = matrix[hdrIdx].map(h => String(h ?? "").trim());
+    const normHeaders = new Set(headers.map(normKey));
+    const looksLikeProductSheet =
+      normHeaders.has("materialdescription") ||
+      normHeaders.has("basepackcode") ||
+      normHeaders.has("basepack") ||
+      normHeaders.has("sku");
+    if (!looksLikeProductSheet) continue;
+
+    for (let r = hdrIdx + 1; r < matrix.length; r++) {
       const obj = {};
       headers.forEach((h, idx) => { if (h) obj[h] = matrix[r][idx]; });
       allRows.push({ sheetName: name, raw: obj });
@@ -765,7 +815,24 @@ async function parseXlsxFile(arrayBuffer) {
 }
 
 function parseCsvText(text) {
-  const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+  const cleanText = text.replace(/^\uFEFF/, "");
+  const lines = [];
+  let curLine = "", inQuotes = false;
+  for (let i = 0; i < cleanText.length; i++) {
+    const ch = cleanText[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+      curLine += ch;
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && cleanText[i + 1] === "\n") i++;
+      if (curLine.trim() !== "") lines.push(curLine);
+      curLine = "";
+    } else {
+      curLine += ch;
+    }
+  }
+  if (curLine.trim() !== "") lines.push(curLine);
+
   const parseLine = line => {
     const res = []; let cur = "", inQ = false;
     for (let i = 0; i < line.length; i++) {
@@ -792,11 +859,21 @@ function parseCsvText(text) {
 
 // ==================== EXCEL SCHEMA NORMALIZER ====================
 function normKey(k) { return String(k).toLowerCase().replace(/[^a-z0-9]/g, ""); }
-function numVal(v) {
-  if (typeof v === "number") return isFinite(v) ? v : 0;
-  const n = Number(String(v ?? "").replace(/,/g, "").trim());
-  return isFinite(n) ? n : 0;
+
+function parseNumOrNull(v) {
+  if (v === undefined || v === null || v === "") return null;
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  const s = String(v).replace(/,/g, "").trim();
+  if (!s || /^#(DIV\/0!|N\/A|VALUE!|REF!|NAME\?|NUM!)$/i.test(s) || /^(n\/a|na|-|inf|infinity)$/i.test(s)) return null;
+  const n = Number(s);
+  return isFinite(n) ? n : null;
 }
+
+function numVal(v) {
+  const n = parseNumOrNull(v);
+  return n === null ? 0 : n;
+}
+
 function computeFlag(doi) {
   if (doi > 180) return "Slow";
   if (doi > 75) return "Normal";
@@ -805,88 +882,160 @@ function computeFlag(doi) {
   return "Critical";
 }
 
+function normalizeFlagLabel(rawFlag, doi) {
+  if (rawFlag === undefined || rawFlag === null || String(rawFlag).trim() === "") {
+    return computeFlag(doi);
+  }
+  const s = String(rawFlag).trim();
+  if (/^watch(\s*list)?$/i.test(s)) return "Watch List";
+  if (/^crit(ical)?$/i.test(s)) return "Critical";
+  if (/^urg(ent)?$/i.test(s)) return "Urgent";
+  if (/^norm(al)?$/i.test(s)) return "Normal";
+  if (/^slow$/i.test(s)) return "Slow";
+  return s;
+}
+
 function normalizeUploadedRows(entries) {
   if (!entries.length) throw new Error("No rows found in the uploaded file.");
 
-  const rows = entries.map(({ sheetName, raw }) => {
+  let hasCategoryCol = false;
+
+  const rows = entries.map(({ sheetName, raw }, idx) => {
     const m = {};
     Object.keys(raw).forEach(k => { m[normKey(k)] = raw[k]; });
     const pick = (...keys) => {
       for (const k of keys) {
         const nk = normKey(k);
-        if (m[nk] !== undefined && m[nk] !== "") return m[nk];
+        if (m[nk] !== undefined && m[nk] !== null && String(m[nk]).trim() !== "") return m[nk];
       }
       return undefined;
     };
 
     const rawLabel = String(pick("Label", "Type", "Product Type", "NPD Flag", "Segment") ?? "").trim();
     let label = "Regular";
-    if (/npd/i.test(rawLabel) || (/^(yes|y|true|1)$/i.test(rawLabel)) || (!rawLabel && /npd/i.test(sheetName))) {
+    if (/npd/i.test(rawLabel) || /^(yes|y|true|1)$/i.test(rawLabel) || (!rawLabel && /npd/i.test(sheetName))) {
       label = "NPD";
     }
 
+    const basepack = String(pick("BASEPACK", "Basepack") ?? "").trim();
+    const basepackCode = String(pick("Basepack Code", "BP Code", "SKU", "SKU Code") ?? "").trim();
+    const desc = String(pick("Material Description", "Product Name", "Description") ?? "").trim();
+    const brand = String(pick("Brand") ?? "Unassigned").trim() || "Unassigned";
+    const rawCategory = pick("Category");
+    if (rawCategory !== undefined) hasCategoryCol = true;
+    const category = rawCategory !== undefined ? String(rawCategory).trim() : "";
+
+    const amazonAsin = String(pick("Amazon ASIN", "ASIN") ?? "").trim();
+    const zeptoCode = String(pick("Zepto code", "Zepto Code", "Zepto SKU") ?? "").trim();
+    const blinkitCode = String(pick("Blinkit code", "Blinkit Code", "Blinkit SKU") ?? "").trim();
+
     const stock = numVal(pick("Current closing stock", "Closing Stock", "Stock"));
-    const blinkitRR = numVal(pick("Blinkit RunRate", "Blinkit Run Rate", "Blinkit RR"));
+
+    // Precomputed Platform RunRates
     const amazonRR = numVal(pick("Amazon RunRate", "Amazon Run Rate", "Amazon RR"));
-    const othersRR = numVal(pick("Others RunRate", "Others Run Rate", "Others RR", "Zepto RunRate", "Zepto RR"));
+    const blinkitRR = numVal(pick("Blinkit RunRate", "Blinkit Run Rate", "Blinkit RR"));
+    const zeptoRR = numVal(pick("Zepto RunRate", "Zepto Run Rate", "Zepto RR", "Others RunRate", "Others Run Rate", "Others RR"));
 
-    const rawTotalRR = pick("Total runrate", "Total RunRate", "Total Run Rate", "Total RR");
-    const totalRR = rawTotalRR !== undefined ? numVal(rawTotalRR) : Number((blinkitRR + amazonRR + othersRR).toFixed(2));
+    // Precomputed Total RunRate (trust file value if numeric; fallback only if missing)
+    const parsedTotalRR = parseNumOrNull(pick("Total runrate", "Total RunRate", "Total Run Rate", "Total RR"));
+    const totalRR = parsedTotalRR !== null ? parsedTotalRR : Number((amazonRR + blinkitRR + zeptoRR).toFixed(2));
 
-    const rawDoi = pick("Days of Inventory left", "Days of Inventory", "DOI", "Days Left");
-    const doi = rawDoi !== undefined ? numVal(rawDoi) : (stock <= 0 ? 0 : (totalRR > 0 ? Number((stock / totalRR).toFixed(1)) : 999));
+    // Precomputed Days of Inventory left (trust file value if numeric; fallback only if missing/blank)
+    const parsedDoi = parseNumOrNull(pick("Days of Inventory left", "Days of Inventory", "DOI", "Days Left"));
+    const doi = parsedDoi !== null ? parsedDoi : (stock <= 0 ? 0 : (totalRR > 0 ? Number((stock / totalRR).toFixed(1)) : 999));
 
-    const rawFlag = pick("Flag", "Flagging", "Status");
-    let flag = rawFlag ? String(rawFlag).trim() : computeFlag(doi);
-    if (/watch/i.test(flag)) flag = "Watch List";
-    else if (/crit/i.test(flag)) flag = "Critical";
-    else if (/urg/i.test(flag)) flag = "Urgent";
-    else if (/norm/i.test(flag)) flag = "Normal";
-    else if (/slow/i.test(flag)) flag = "Slow";
-    else flag = computeFlag(doi);
+    // Precomputed Flag (trust file value directly)
+    const flag = normalizeFlagLabel(pick("Flag", "Flagging", "Status"), doi);
+
+    const primaryCode = basepackCode || basepack || amazonAsin || blinkitCode || zeptoCode || `ROW-${idx + 1}`;
 
     return {
+      id: `r_${idx}`,
+      primaryCode,
       label,
-      sku: String(pick("SKU", "SKU Code") ?? ""),
-      basepack: String(pick("BASEPACK", "Basepack") ?? ""),
-      basepackCode: String(pick("Basepack Code", "BP Code") ?? ""),
-      desc: String(pick("Material Description", "Product Name", "Description") ?? ""),
-      brand: String(pick("Brand") ?? "Unassigned"),
-      category: String(pick("Category") ?? "Unassigned"),
+      rawLabel: rawLabel || label,
+      basepack,
+      basepackCode,
+      desc,
+      brand,
+      category,
+      amazonAsin,
+      zeptoCode,
+      blinkitCode,
       stock,
-      blinkitOff: numVal(pick("Blinkit offtakes", "Blinkit Offtake")),
-      blinkitP3M: numVal(pick("Blinkit P3M")),
-      blinkitP1M: numVal(pick("Blinkit P1M")),
-      blinkitMTD: numVal(pick("Blinkit MTD")),
-      blinkitRR,
-      amazonOff: numVal(pick("Amazon offtakes", "Amazon Offtake")),
-      amazonP3M: numVal(pick("Amazon P3M")),
-      amazonP1M: numVal(pick("Amazon P1M")),
-      amazonMTD: numVal(pick("Amazon MTD")),
+
+      // Amazon precomputed metrics
+      amazonP1MDailyAvg: numVal(pick("Amazon P1M Daily Average", "Amazon P1M Daily Avg")),
+      amazonP1MOff: numVal(pick("Amazon P1M Offtakes", "Amazon P1M", "Amazon offtakes", "Amazon Offtake")),
+      amazonMTDDailyAvg: numVal(pick("Amazon MTD Daily Average", "Amazon MTD Daily Avg")),
+      amazonMTDOff: numVal(pick("Amazon MTD Offtakes", "Amazon MTD")),
+      amazonP3MDailyAvg: numVal(pick("Amazon P3M Daily Average", "Amazon P3M Daily Avg")),
+      amazonP3MOff: numVal(pick("Amazon P3M Offtakes", "Amazon P3M")),
       amazonRR,
-      othersOff: numVal(pick("Others offtakes", "Others Offtake", "Zepto offtakes")),
-      othersP3M: numVal(pick("Others P3M", "Zepto P3M")),
-      othersP1M: numVal(pick("Others P1M", "Zepto P1M")),
-      othersMTD: numVal(pick("Others MTD", "Zepto MTD")),
-      othersRR,
+
+      // Blinkit precomputed metrics
+      blinkitP1MDailyAvg: numVal(pick("Blinkit P1M Daily Average", "Blinkit P1M Daily Avg")),
+      blinkitP1MOff: numVal(pick("Blinkit P1M Offtakes", "Blinkit P1M", "Blinkit offtakes", "Blinkit Offtake")),
+      blinkitMTDDailyAvg: numVal(pick("Blinkit MTD Daily Average", "Blinkit MTD Daily Avg")),
+      blinkitMTDOff: numVal(pick("Blinkit MTD Offtakes", "Blinkit MTD")),
+      blinkitP3MDailyAvg: numVal(pick("Blinkit P3M Daily Average", "Blinkit P3M Daily Avg")),
+      blinkitP3MOff: numVal(pick("Blinkit P3M Offtakes", "Blinkit P3M")),
+      blinkitRR,
+
+      // Zepto precomputed metrics
+      zeptoP1MDailyAvg: numVal(pick("Zepto P1M Daily Average", "Zepto P1M Daily Avg")),
+      zeptoP1MOff: numVal(pick("Zepto P1M Offtakes", "Zepto P1M", "Others P1M", "Zepto offtakes", "Others offtakes")),
+      zeptoMTDDailyAvg: numVal(pick("Zepto MTD Daily Average", "Zepto MTD Daily Avg")),
+      zeptoMTDOff: numVal(pick("Zepto MTD Offtakes", "Zepto MTD", "Others MTD")),
+      zeptoP3MDailyAvg: numVal(pick("Zepto P3M Daily Average", "Zepto P3M Daily Avg")),
+      zeptoP3MOff: numVal(pick("Zepto P3M Offtakes", "Zepto P3M", "Others P3M")),
+      zeptoRR,
+
       totalRR,
       doi,
       flag
     };
-  }).filter(r => r.sku || r.desc || r.basepackCode);
+  }).filter(r => r.basepackCode || r.basepack || r.desc || r.amazonAsin || r.zeptoCode || r.blinkitCode);
 
   if (!rows.length) throw new Error("No valid product rows matched the expected columns.");
-  return rows;
+  return { rows, hasCategoryCol };
 }
 
 // ==================== DASHBOARD RENDERING ====================
 function fmtInt(n) { return Math.round(n).toLocaleString("en-IN"); }
 function fmtDec(n, d = 1) { return Number(n).toFixed(d); }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-function flagCls(f) { return "flg-" + f.replace(/\s+/g, ""); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function flagCls(f) {
+  const known = { Critical: "flg-Critical", Urgent: "flg-Urgent", "Watch List": "flg-WatchList", Normal: "flg-Normal", Slow: "flg-Slow" };
+  return known[f] || "flg-Other";
+}
+function flagPillCls(f) {
+  const known = { ALL: "fp-ALL", Critical: "fp-Critical", Urgent: "fp-Urgent", "Watch List": "fp-Watch", Normal: "fp-Normal", Slow: "fp-Slow" };
+  return known[f] || "fp-Other";
+}
+function flagHex(f) {
+  return { Critical: "#B42318", Urgent: "#C4320A", "Watch List": "#946200", Normal: "#067647", Slow: "#175CD3" }[f] || "#475467";
+}
+function flagHint(f) {
+  return { Critical: "< 50 days", Urgent: "50 – 60 days", "Watch List": "60 – 75 days", Normal: "> 75 days", Slow: "> 180 days" }[f] || "Precomputed";
+}
 
 function getTabRows() {
   return state.data.filter(r => r.label === state.activeTab);
+}
+
+function matchesSearch(r, q) {
+  if (!q) return true;
+  return (
+    r.basepack.toLowerCase().includes(q) ||
+    r.basepackCode.toLowerCase().includes(q) ||
+    r.desc.toLowerCase().includes(q) ||
+    r.brand.toLowerCase().includes(q) ||
+    r.category.toLowerCase().includes(q) ||
+    r.amazonAsin.toLowerCase().includes(q) ||
+    r.zeptoCode.toLowerCase().includes(q) ||
+    r.blinkitCode.toLowerCase().includes(q)
+  );
 }
 
 function getFilteredRows(tabRows) {
@@ -894,62 +1043,74 @@ function getFilteredRows(tabRows) {
   return tabRows.filter(r => {
     if (state.flag !== "ALL" && r.flag !== state.flag) return false;
     if (state.brand !== "ALL" && r.brand !== state.brand) return false;
-    if (state.category !== "ALL" && r.category !== state.category) return false;
-    if (q && !(
-      r.sku.toLowerCase().includes(q) ||
-      r.basepack.toLowerCase().includes(q) ||
-      r.basepackCode.toLowerCase().includes(q) ||
-      r.desc.toLowerCase().includes(q) ||
-      r.brand.toLowerCase().includes(q) ||
-      r.category.toLowerCase().includes(q)
-    )) return false;
+    if (state.hasCategory && state.category !== "ALL" && r.category !== state.category) return false;
+    if (!matchesSearch(r, q)) return false;
     return true;
   });
 }
 
 function syncDropdowns(tabRows) {
   const brands = [...new Set(tabRows.map(r => r.brand))].sort();
-  const cats = [...new Set(tabRows.map(r => r.category))].sort();
-
   const bSel = document.getElementById("fltBrand");
   bSel.innerHTML = `<option value="ALL">All Brands (${brands.length})</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
   bSel.value = brands.includes(state.brand) ? state.brand : "ALL";
   state.brand = bSel.value;
 
   const cSel = document.getElementById("fltCategory");
-  cSel.innerHTML = `<option value="ALL">All Categories (${cats.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  cSel.value = cats.includes(state.category) ? state.category : "ALL";
-  state.category = cSel.value;
+  if (state.hasCategory) {
+    const cats = [...new Set(tabRows.map(r => r.category).filter(Boolean))].sort();
+    if (cats.length > 0) {
+      cSel.style.display = "";
+      cSel.innerHTML = `<option value="ALL">All Categories (${cats.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      cSel.value = cats.includes(state.category) ? state.category : "ALL";
+      state.category = cSel.value;
+    } else {
+      cSel.style.display = "none";
+      state.category = "ALL";
+    }
+  } else {
+    cSel.style.display = "none";
+    state.category = "ALL";
+  }
 }
 
 function renderFlags(tabRows) {
   const q = state.search.trim().toLowerCase();
   const scoped = tabRows.filter(r =>
     (state.brand === "ALL" || r.brand === state.brand) &&
-    (state.category === "ALL" || r.category === state.category) &&
-    (!q || r.sku.toLowerCase().includes(q) || r.basepack.toLowerCase().includes(q) || r.basepackCode.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q))
+    (!state.hasCategory || state.category === "ALL" || r.category === state.category) &&
+    matchesSearch(r, q)
   );
 
   const buckets = [
-    { key: "ALL", label: "All", cls: "fp-ALL", hint: "" },
-    { key: "Critical", label: "Critical", cls: "fp-Critical", hint: "<50d" },
-    { key: "Urgent", label: "Urgent", cls: "fp-Urgent", hint: "50–60d" },
-    { key: "Watch List", label: "Watch List", cls: "fp-Watch", hint: "60–75d" },
-    { key: "Normal", label: "Normal", cls: "fp-Normal", hint: ">75d" },
-    { key: "Slow", label: "Slow", cls: "fp-Slow", hint: ">180d" }
+    { key: "ALL", label: "All", hint: "" },
+    { key: "Critical", label: "Critical", hint: "<50d" },
+    { key: "Urgent", label: "Urgent", hint: "50–60d" },
+    { key: "Watch List", label: "Watch List", hint: "60–75d" },
+    { key: "Normal", label: "Normal", hint: ">75d" },
+    { key: "Slow", label: "Slow", hint: ">180d" }
   ];
+
+  // Include any extra custom flags present in the uploaded file
+  const knownKeys = new Set(buckets.map(b => b.key));
+  const extraFlags = [...new Set(scoped.map(r => r.flag))].filter(f => f && !knownKeys.has(f)).sort();
+  extraFlags.forEach(f => buckets.push({ key: f, label: f, hint: "" }));
 
   document.getElementById("flagBar").innerHTML = buckets.map(b => {
     const cnt = b.key === "ALL" ? scoped.length : scoped.filter(r => r.flag === b.key).length;
     const active = state.flag === b.key ? "active" : "";
     return `
-      <button class="flag-pill ${b.cls} ${active}" onclick="selectFlag('${b.key}')">
+      <button class="flag-pill ${flagPillCls(b.key)} ${active}" data-flag="${esc(b.key)}">
         <span class="cnt">${cnt}</span>
-        <span>${b.label}</span>
+        <span>${esc(b.label)}</span>
         ${b.hint ? `<span style="font-size:10.5px;opacity:0.75;">(${b.hint})</span>` : ""}
       </button>
     `;
   }).join("");
+
+  document.querySelectorAll("#flagBar .flag-pill").forEach(btn => {
+    btn.onclick = () => selectFlag(btn.dataset.flag);
+  });
 }
 
 function selectFlag(f) {
@@ -962,7 +1123,7 @@ function renderTable(filtered) {
   const { sortCol, sortDir, view, page, pageSize } = state;
   const sorted = [...filtered].sort((a, b) => {
     const va = a[sortCol], vb = b[sortCol];
-    const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
+    const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va ?? "").localeCompare(String(vb ?? ""));
     return sortDir === "asc" ? cmp : -cmp;
   });
 
@@ -981,108 +1142,128 @@ function renderTable(filtered) {
   if (view === "compact") {
     headEl.innerHTML = `
       <tr>
-        <th ${thAttr("sku")}>SKU${sortArrow("sku")}</th>
         <th ${thAttr("basepackCode")}>Basepack Code${sortArrow("basepackCode")}</th>
+        <th ${thAttr("basepack")}>BASEPACK${sortArrow("basepack")}</th>
         <th ${thAttr("desc")}>Material Description${sortArrow("desc")}</th>
         <th ${thAttr("brand")}>Brand${sortArrow("brand")}</th>
-        <th ${thAttr("category")}>Category${sortArrow("category")}</th>
         <th ${thAttr("stock", "num")}>Closing Stock${sortArrow("stock")}</th>
-        <th ${thAttr("blinkitRR", "num")}>Blinkit RR${sortArrow("blinkitRR")}</th>
         <th ${thAttr("amazonRR", "num")}>Amazon RR${sortArrow("amazonRR")}</th>
-        <th ${thAttr("othersRR", "num")}>Others RR${sortArrow("othersRR")}</th>
+        <th ${thAttr("blinkitRR", "num")}>Blinkit RR${sortArrow("blinkitRR")}</th>
+        <th ${thAttr("zeptoRR", "num")}>Zepto RR${sortArrow("zeptoRR")}</th>
         <th ${thAttr("totalRR", "num")}>Total RunRate${sortArrow("totalRR")}</th>
         <th ${thAttr("doi", "num")}>Days Left${sortArrow("doi")}</th>
         <th ${thAttr("flag")}>Flag${sortArrow("flag")}</th>
       </tr>
     `;
     bodyEl.innerHTML = slice.map(r => `
-      <tr data-sku="${esc(r.sku)}">
-        <td><span class="code-chip sku-link">${esc(r.sku)}</span></td>
-        <td>${esc(r.basepackCode)}</td>
+      <tr data-id="${esc(r.id)}">
+        <td><span class="code-chip sku-link">${esc(r.primaryCode)}</span></td>
+        <td>${esc(r.basepack)}</td>
         <td><strong>${esc(r.desc)}</strong></td>
         <td>${esc(r.brand)}</td>
-        <td>${esc(r.category)}</td>
         <td class="num"><strong>${fmtInt(r.stock)}</strong></td>
-        <td class="num">${fmtDec(r.blinkitRR, 2)}</td>
         <td class="num">${fmtDec(r.amazonRR, 2)}</td>
-        <td class="num">${fmtDec(r.othersRR, 2)}</td>
+        <td class="num">${fmtDec(r.blinkitRR, 2)}</td>
+        <td class="num">${fmtDec(r.zeptoRR, 2)}</td>
         <td class="num"><strong>${fmtDec(r.totalRR, 2)}</strong></td>
         <td class="num"><strong>${fmtDec(r.doi, 1)}</strong></td>
         <td><span class="badge ${flagCls(r.flag)}">${esc(r.flag)}</span></td>
       </tr>
-    `).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
+    `).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
   } else {
     headEl.innerHTML = `
       <tr class="grp-row">
-        <th colspan="8" style="text-align:left;background:#F1F5F9;">Product &amp; Stock</th>
-        <th colspan="5" class="grp-blk">Blinkit</th>
-        <th colspan="5" class="grp-amz">Amazon</th>
-        <th colspan="5" class="grp-oth">Others</th>
+        <th colspan="9" style="text-align:left;background:#F1F5F9;">Product, Codes &amp; Stock</th>
+        <th colspan="7" class="grp-amz">Amazon</th>
+        <th colspan="7" class="grp-blk">Blinkit</th>
+        <th colspan="7" class="grp-zep">Zepto</th>
         <th colspan="3" class="grp-tot">Inventory Runway</th>
       </tr>
       <tr>
-        <th ${thAttr("sku")}>SKU${sortArrow("sku")}</th>
-        <th ${thAttr("desc")}>Material Description${sortArrow("desc")}</th>
         <th ${thAttr("basepack")}>BASEPACK${sortArrow("basepack")}</th>
         <th ${thAttr("basepackCode")}>Basepack Code${sortArrow("basepackCode")}</th>
+        <th ${thAttr("desc")}>Material Description${sortArrow("desc")}</th>
         <th ${thAttr("brand")}>Brand${sortArrow("brand")}</th>
-        <th ${thAttr("category")}>Category${sortArrow("category")}</th>
-        <th ${thAttr("stock", "num")}>Closing Stock${sortArrow("stock")}</th>
-        <th ${thAttr("label")}>Label${sortArrow("label")}</th>
-        <th ${thAttr("blinkitOff", "num")}>Offtakes${sortArrow("blinkitOff")}</th>
-        <th ${thAttr("blinkitP3M", "num")}>P3M${sortArrow("blinkitP3M")}</th>
-        <th ${thAttr("blinkitP1M", "num")}>P1M${sortArrow("blinkitP1M")}</th>
-        <th ${thAttr("blinkitMTD", "num")}>MTD${sortArrow("blinkitMTD")}</th>
-        <th ${thAttr("blinkitRR", "num")}>RunRate${sortArrow("blinkitRR")}</th>
-        <th ${thAttr("amazonOff", "num")}>Offtakes${sortArrow("amazonOff")}</th>
-        <th ${thAttr("amazonP3M", "num")}>P3M${sortArrow("amazonP3M")}</th>
-        <th ${thAttr("amazonP1M", "num")}>P1M${sortArrow("amazonP1M")}</th>
-        <th ${thAttr("amazonMTD", "num")}>MTD${sortArrow("amazonMTD")}</th>
+        <th ${thAttr("rawLabel")}>Label${sortArrow("rawLabel")}</th>
+        <th ${thAttr("amazonAsin")}>Amazon ASIN${sortArrow("amazonAsin")}</th>
+        <th ${thAttr("zeptoCode")}>Zepto code${sortArrow("zeptoCode")}</th>
+        <th ${thAttr("blinkitCode")}>Blinkit code${sortArrow("blinkitCode")}</th>
+        <th ${thAttr("stock", "num")}>Current closing stock${sortArrow("stock")}</th>
+
+        <th ${thAttr("amazonP1MDailyAvg", "num")}>P1M Daily Avg${sortArrow("amazonP1MDailyAvg")}</th>
+        <th ${thAttr("amazonP1MOff", "num")}>P1M Offtakes${sortArrow("amazonP1MOff")}</th>
+        <th ${thAttr("amazonMTDDailyAvg", "num")}>MTD Daily Avg${sortArrow("amazonMTDDailyAvg")}</th>
+        <th ${thAttr("amazonMTDOff", "num")}>MTD Offtakes${sortArrow("amazonMTDOff")}</th>
+        <th ${thAttr("amazonP3MDailyAvg", "num")}>P3M Daily Avg${sortArrow("amazonP3MDailyAvg")}</th>
+        <th ${thAttr("amazonP3MOff", "num")}>P3M Offtakes${sortArrow("amazonP3MOff")}</th>
         <th ${thAttr("amazonRR", "num")}>RunRate${sortArrow("amazonRR")}</th>
-        <th ${thAttr("othersOff", "num")}>Offtakes${sortArrow("othersOff")}</th>
-        <th ${thAttr("othersP3M", "num")}>P3M${sortArrow("othersP3M")}</th>
-        <th ${thAttr("othersP1M", "num")}>P1M${sortArrow("othersP1M")}</th>
-        <th ${thAttr("othersMTD", "num")}>MTD${sortArrow("othersMTD")}</th>
-        <th ${thAttr("othersRR", "num")}>RunRate${sortArrow("othersRR")}</th>
-        <th ${thAttr("totalRR", "num")}>Total RunRate${sortArrow("totalRR")}</th>
-        <th ${thAttr("doi", "num")}>Days Left${sortArrow("doi")}</th>
+
+        <th ${thAttr("blinkitP1MDailyAvg", "num")}>P1M Daily Avg${sortArrow("blinkitP1MDailyAvg")}</th>
+        <th ${thAttr("blinkitP1MOff", "num")}>P1M Offtakes${sortArrow("blinkitP1MOff")}</th>
+        <th ${thAttr("blinkitMTDDailyAvg", "num")}>MTD Daily Avg${sortArrow("blinkitMTDDailyAvg")}</th>
+        <th ${thAttr("blinkitMTDOff", "num")}>MTD Offtakes${sortArrow("blinkitMTDOff")}</th>
+        <th ${thAttr("blinkitP3MDailyAvg", "num")}>P3M Daily Avg${sortArrow("blinkitP3MDailyAvg")}</th>
+        <th ${thAttr("blinkitP3MOff", "num")}>P3M Offtakes${sortArrow("blinkitP3MOff")}</th>
+        <th ${thAttr("blinkitRR", "num")}>RunRate${sortArrow("blinkitRR")}</th>
+
+        <th ${thAttr("zeptoP1MDailyAvg", "num")}>P1M Daily Avg${sortArrow("zeptoP1MDailyAvg")}</th>
+        <th ${thAttr("zeptoP1MOff", "num")}>P1M Offtakes${sortArrow("zeptoP1MOff")}</th>
+        <th ${thAttr("zeptoMTDDailyAvg", "num")}>MTD Daily Avg${sortArrow("zeptoMTDDailyAvg")}</th>
+        <th ${thAttr("zeptoMTDOff", "num")}>MTD Offtakes${sortArrow("zeptoMTDOff")}</th>
+        <th ${thAttr("zeptoP3MDailyAvg", "num")}>P3M Daily Avg${sortArrow("zeptoP3MDailyAvg")}</th>
+        <th ${thAttr("zeptoP3MOff", "num")}>P3M Offtakes${sortArrow("zeptoP3MOff")}</th>
+        <th ${thAttr("zeptoRR", "num")}>RunRate${sortArrow("zeptoRR")}</th>
+
+        <th ${thAttr("totalRR", "num")}>Total runrate${sortArrow("totalRR")}</th>
+        <th ${thAttr("doi", "num")}>Days of Inventory left${sortArrow("doi")}</th>
         <th ${thAttr("flag")}>Flag${sortArrow("flag")}</th>
       </tr>
     `;
     bodyEl.innerHTML = slice.map(r => `
-      <tr data-sku="${esc(r.sku)}">
-        <td><span class="code-chip sku-link">${esc(r.sku)}</span></td>
-        <td><strong>${esc(r.desc)}</strong></td>
+      <tr data-id="${esc(r.id)}">
         <td>${esc(r.basepack)}</td>
-        <td>${esc(r.basepackCode)}</td>
+        <td><span class="code-chip sku-link">${esc(r.primaryCode)}</span></td>
+        <td><strong>${esc(r.desc)}</strong></td>
         <td>${esc(r.brand)}</td>
-        <td>${esc(r.category)}</td>
+        <td>${esc(r.rawLabel)}</td>
+        <td>${r.amazonAsin ? `<span class="code-chip">${esc(r.amazonAsin)}</span>` : "—"}</td>
+        <td>${r.zeptoCode ? `<span class="code-chip">${esc(r.zeptoCode)}</span>` : "—"}</td>
+        <td>${r.blinkitCode ? `<span class="code-chip">${esc(r.blinkitCode)}</span>` : "—"}</td>
         <td class="num"><strong>${fmtInt(r.stock)}</strong></td>
-        <td>${esc(r.label)}</td>
-        <td class="num">${fmtInt(r.blinkitOff)}</td>
-        <td class="num">${fmtInt(r.blinkitP3M)}</td>
-        <td class="num">${fmtInt(r.blinkitP1M)}</td>
-        <td class="num">${fmtInt(r.blinkitMTD)}</td>
-        <td class="num"><strong>${fmtDec(r.blinkitRR, 2)}</strong></td>
-        <td class="num">${fmtInt(r.amazonOff)}</td>
-        <td class="num">${fmtInt(r.amazonP3M)}</td>
-        <td class="num">${fmtInt(r.amazonP1M)}</td>
-        <td class="num">${fmtInt(r.amazonMTD)}</td>
+
+        <td class="num">${fmtDec(r.amazonP1MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.amazonP1MOff)}</td>
+        <td class="num">${fmtDec(r.amazonMTDDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.amazonMTDOff)}</td>
+        <td class="num">${fmtDec(r.amazonP3MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.amazonP3MOff)}</td>
         <td class="num"><strong>${fmtDec(r.amazonRR, 2)}</strong></td>
-        <td class="num">${fmtInt(r.othersOff)}</td>
-        <td class="num">${fmtInt(r.othersP3M)}</td>
-        <td class="num">${fmtInt(r.othersP1M)}</td>
-        <td class="num">${fmtInt(r.othersMTD)}</td>
-        <td class="num"><strong>${fmtDec(r.othersRR, 2)}</strong></td>
+
+        <td class="num">${fmtDec(r.blinkitP1MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.blinkitP1MOff)}</td>
+        <td class="num">${fmtDec(r.blinkitMTDDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.blinkitMTDOff)}</td>
+        <td class="num">${fmtDec(r.blinkitP3MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.blinkitP3MOff)}</td>
+        <td class="num"><strong>${fmtDec(r.blinkitRR, 2)}</strong></td>
+
+        <td class="num">${fmtDec(r.zeptoP1MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.zeptoP1MOff)}</td>
+        <td class="num">${fmtDec(r.zeptoMTDDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.zeptoMTDOff)}</td>
+        <td class="num">${fmtDec(r.zeptoP3MDailyAvg, 2)}</td>
+        <td class="num">${fmtInt(r.zeptoP3MOff)}</td>
+        <td class="num"><strong>${fmtDec(r.zeptoRR, 2)}</strong></td>
+
         <td class="num"><strong>${fmtDec(r.totalRR, 2)}</strong></td>
         <td class="num"><strong>${fmtDec(r.doi, 1)}</strong></td>
         <td><span class="badge ${flagCls(r.flag)}">${esc(r.flag)}</span></td>
       </tr>
-    `).join("") || `<tr><td colspan="26" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
+    `).join("") || `<tr><td colspan="33" style="text-align:center;color:var(--muted);padding:24px;">No matching products.</td></tr>`;
   }
 
-  bodyEl.querySelectorAll("tr[data-sku]").forEach(tr => {
-    tr.onclick = () => openSkuDrill(tr.dataset.sku);
+  bodyEl.querySelectorAll("tr[data-id]").forEach(tr => {
+    tr.onclick = () => openRowDrill(tr.dataset.id);
   });
 
   headEl.querySelectorAll("th[data-sort]").forEach(th => {
@@ -1091,7 +1272,7 @@ function renderTable(filtered) {
       if (state.sortCol === col) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
       else {
         state.sortCol = col;
-        state.sortDir = (col === "doi" || col === "sku" || col === "desc" || col === "brand") ? "asc" : "desc";
+        state.sortDir = (col === "doi" || col === "basepackCode" || col === "basepack" || col === "desc" || col === "brand") ? "asc" : "desc";
       }
       renderTable(getFilteredRows(getTabRows()));
     };
@@ -1106,10 +1287,14 @@ function renderTable(filtered) {
     pager.innerHTML = "";
   } else {
     pager.innerHTML = `
-      <button class="btn-outline" style="padding:3px 10px;" ${safePage <= 1 ? "disabled" : ""} onclick="goPage(${safePage - 1})">Prev</button>
+      <button class="btn-outline" style="padding:3px 10px;" ${safePage <= 1 ? "disabled" : ""} id="btnPagePrev">Prev</button>
       <span>Page ${safePage} / ${totalPages}</span>
-      <button class="btn-outline" style="padding:3px 10px;" ${safePage >= totalPages ? "disabled" : ""} onclick="goPage(${safePage + 1})">Next</button>
+      <button class="btn-outline" style="padding:3px 10px;" ${safePage >= totalPages ? "disabled" : ""} id="btnPageNext">Next</button>
     `;
+    const prevBtn = document.getElementById("btnPagePrev");
+    const nextBtn = document.getElementById("btnPageNext");
+    if (prevBtn) prevBtn.onclick = () => goPage(safePage - 1);
+    if (nextBtn) nextBtn.onclick = () => goPage(safePage + 1);
   }
 }
 
@@ -1128,10 +1313,10 @@ function updateTabCounts() {
 function renderDashboard() {
   updateTabCounts();
   document.getElementById("activeFileBadge").textContent = state.fileName;
-  if (state.selectedSku) {
+  if (state.selectedId) {
     document.getElementById("listView").style.display = "none";
     document.getElementById("drillView").style.display = "block";
-    renderSkuDrill();
+    renderRowDrill();
     return;
   }
   document.getElementById("listView").style.display = "block";
@@ -1143,52 +1328,45 @@ function renderDashboard() {
 }
 
 // ==================== PRODUCT DRILL-DOWN ====================
-function flagHex(f) {
-  return { Critical: "#B42318", Urgent: "#C4320A", "Watch List": "#946200", Normal: "#067647", Slow: "#175CD3" }[f] || "#132238";
-}
-function flagHint(f) {
-  return { Critical: "< 50 days", Urgent: "50 – 60 days", "Watch List": "60 – 75 days", Normal: "> 75 days", Slow: "> 180 days" }[f] || "";
-}
-
-function openSkuDrill(sku) {
-  const row = state.data.find(r => r.sku === sku);
+function openRowDrill(id) {
+  const row = state.data.find(r => r.id === id);
   if (!row) return;
   if (row.label !== state.activeTab) {
     state.activeTab = row.label;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
   }
-  state.selectedSku = sku;
+  state.selectedId = id;
   renderDashboard();
   if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
 }
 
-function closeSkuDrill() {
-  state.selectedSku = null;
+function closeRowDrill() {
+  state.selectedId = null;
   renderDashboard();
   if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
 }
 
-function stepSkuDrill(delta) {
+function stepRowDrill(delta) {
   const list = getFilteredRows(getTabRows());
   const pool = list.length ? list : getTabRows();
-  const idx = pool.findIndex(r => r.sku === state.selectedSku);
+  const idx = pool.findIndex(r => r.id === state.selectedId);
   if (idx === -1) return;
   const next = (idx + delta + pool.length) % pool.length;
-  state.selectedSku = pool[next].sku;
-  renderSkuDrill();
+  state.selectedId = pool[next].id;
+  renderRowDrill();
 }
 
-function renderSkuDrill() {
+function renderRowDrill() {
   const tabRows = getTabRows();
   const filtered = getFilteredRows(tabRows);
   const navList = filtered.length ? filtered : tabRows;
-  const r = state.data.find(x => x.sku === state.selectedSku) || navList[0];
-  if (!r) { closeSkuDrill(); return; }
-  state.selectedSku = r.sku;
+  const r = state.data.find(x => x.id === state.selectedId) || navList[0];
+  if (!r) { closeRowDrill(); return; }
+  state.selectedId = r.id;
 
   const sel = document.getElementById("drillSkuSelect");
   sel.innerHTML = navList.map(x =>
-    `<option value="${esc(x.sku)}" ${x.sku === r.sku ? "selected" : ""}>${esc(x.sku)} — ${esc(x.desc)} (${esc(x.flag)})</option>`
+    `<option value="${esc(x.id)}" ${x.id === r.id ? "selected" : ""}>${esc(x.primaryCode)} — ${esc(x.desc)} (${esc(x.flag)})</option>`
   ).join("");
 
   const col = flagHex(r.flag);
@@ -1198,28 +1376,28 @@ function renderSkuDrill() {
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:18px;font-weight:700;">${esc(r.desc)}</span>
           <span class="badge ${flagCls(r.flag)}">${esc(r.flag)}</span>
-          <span class="code-chip">${esc(r.label)}</span>
+          <span class="code-chip">${esc(r.rawLabel)}</span>
         </div>
         <div class="drill-meta">
-          <span>SKU: <strong>${esc(r.sku)}</strong></span>
-          <span>BASEPACK: <strong>${esc(r.basepack)}</strong></span>
-          <span>Basepack Code: <strong>${esc(r.basepackCode)}</strong></span>
+          <span>Basepack Code: <strong>${esc(r.basepackCode || "—")}</strong></span>
+          <span>BASEPACK: <strong>${esc(r.basepack || "—")}</strong></span>
           <span>Brand: <strong>${esc(r.brand)}</strong></span>
-          <span>Category: <strong>${esc(r.category)}</strong></span>
+          <span>Amazon ASIN: <strong>${esc(r.amazonAsin || "—")}</strong></span>
+          <span>Blinkit Code: <strong>${esc(r.blinkitCode || "—")}</strong></span>
+          <span>Zepto Code: <strong>${esc(r.zeptoCode || "—")}</strong></span>
         </div>
       </div>
       <div style="text-align:right;">
         <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Inventory Status</div>
         <div style="font-size:16px;font-weight:800;color:${col};">${fmtDec(r.doi, 1)} days left</div>
-        <div style="font-size:11px;color:var(--muted);">Rule: ${flagHint(r.flag)}</div>
+        <div style="font-size:11px;color:var(--muted);">Rule: ${esc(flagHint(r.flag))}</div>
       </div>
     </div>
   `;
 
-  const totOff = r.blinkitOff + r.amazonOff + r.othersOff;
-  const totP1M = r.blinkitP1M + r.amazonP1M + r.othersP1M;
-  const totP3M = r.blinkitP3M + r.amazonP3M + r.othersP3M;
-  const totMTD = r.blinkitMTD + r.amazonMTD + r.othersMTD;
+  const totP1MOff = r.amazonP1MOff + r.blinkitP1MOff + r.zeptoP1MOff;
+  const totP3MOff = r.amazonP3MOff + r.blinkitP3MOff + r.zeptoP3MOff;
+  const totMTDOff = r.amazonMTDOff + r.blinkitMTDOff + r.zeptoMTDOff;
 
   document.getElementById("drillKpis").innerHTML = `
     <div class="dkpi">
@@ -1230,33 +1408,33 @@ function renderSkuDrill() {
     <div class="dkpi">
       <div class="dkpi-lbl">Total RunRate</div>
       <div class="dkpi-val">${fmtDec(r.totalRR, 2)} <span style="font-size:13px;font-weight:600;color:var(--muted);">/ day</span></div>
-      <div class="dkpi-sub">Blk ${fmtDec(r.blinkitRR, 1)} · Amz ${fmtDec(r.amazonRR, 1)} · Oth ${fmtDec(r.othersRR, 1)}</div>
+      <div class="dkpi-sub">Amz ${fmtDec(r.amazonRR, 1)} · Blk ${fmtDec(r.blinkitRR, 1)} · Zep ${fmtDec(r.zeptoRR, 1)}</div>
     </div>
     <div class="dkpi">
       <div class="dkpi-lbl">Days of Inventory Left</div>
       <div class="dkpi-val" style="color:${col};">${fmtDec(r.doi, 1)} <span style="font-size:13px;font-weight:600;color:var(--muted);">days</span></div>
-      <div class="dkpi-sub">Flag: <strong style="color:${col};">${esc(r.flag)}</strong> (${flagHint(r.flag)})</div>
+      <div class="dkpi-sub">Flag: <strong style="color:${col};">${esc(r.flag)}</strong> (${esc(flagHint(r.flag))})</div>
     </div>
     <div class="dkpi">
-      <div class="dkpi-lbl">Total Offtakes (All Platforms)</div>
-      <div class="dkpi-val">${fmtInt(totOff)}</div>
-      <div class="dkpi-sub">MTD ${fmtInt(totMTD)} · P1M ${fmtInt(totP1M)} · P3M ${fmtInt(totP3M)}</div>
+      <div class="dkpi-lbl">Total P1M Offtakes</div>
+      <div class="dkpi-val">${fmtInt(totP1MOff)}</div>
+      <div class="dkpi-sub">MTD ${fmtInt(totMTDOff)} · P1M ${fmtInt(totP1MOff)} · P3M ${fmtInt(totP3MOff)}</div>
     </div>
   `;
 
   const pct = (v, t) => (t > 0 ? ((v / t) * 100).toFixed(1) : "0.0");
-  const mixRow = (title, blk, amz, oth, fmtFn) => {
-    const tot = blk + amz + oth;
+  const mixRow = (title, amz, blk, zep, fmtFn) => {
+    const tot = amz + blk + zep;
     return `
       <div style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;">
           <strong>${title} (${fmtFn(tot)})</strong>
-          <span style="color:var(--muted);">Blk ${pct(blk, tot)}% · Amz ${pct(amz, tot)}% · Oth ${pct(oth, tot)}%</span>
+          <span style="color:var(--muted);">Amz ${pct(amz, tot)}% · Blk ${pct(blk, tot)}% · Zep ${pct(zep, tot)}%</span>
         </div>
         <div class="mix-bar">
-          <div style="width:${pct(blk, tot)}%;background:#F2C811;" title="Blinkit"></div>
           <div style="width:${pct(amz, tot)}%;background:#FF9900;" title="Amazon"></div>
-          <div style="width:${pct(oth, tot)}%;background:#7C3AED;" title="Others"></div>
+          <div style="width:${pct(blk, tot)}%;background:#F2C811;" title="Blinkit"></div>
+          <div style="width:${pct(zep, tot)}%;background:#7C3AED;" title="Zepto"></div>
         </div>
       </div>
     `;
@@ -1264,14 +1442,14 @@ function renderSkuDrill() {
 
   document.getElementById("drillPlatformMix").innerHTML = `
     <div style="display:flex;gap:12px;font-size:11px;color:var(--muted);margin-bottom:10px;">
-      <span><span class="dot" style="background:#F2C811;"></span>Blinkit</span>
       <span><span class="dot" style="background:#FF9900;"></span>Amazon</span>
-      <span><span class="dot" style="background:#7C3AED;"></span>Others</span>
+      <span><span class="dot" style="background:#F2C811;"></span>Blinkit</span>
+      <span><span class="dot" style="background:#7C3AED;"></span>Zepto</span>
     </div>
-    ${mixRow("RunRate / day", r.blinkitRR, r.amazonRR, r.othersRR, v => fmtDec(v, 2))}
-    ${mixRow("Offtakes", r.blinkitOff, r.amazonOff, r.othersOff, fmtInt)}
-    ${mixRow("P1M", r.blinkitP1M, r.amazonP1M, r.othersP1M, fmtInt)}
-    ${mixRow("P3M", r.blinkitP3M, r.amazonP3M, r.othersP3M, fmtInt)}
+    ${mixRow("RunRate / day", r.amazonRR, r.blinkitRR, r.zeptoRR, v => fmtDec(v, 2))}
+    ${mixRow("MTD Offtakes", r.amazonMTDOff, r.blinkitMTDOff, r.zeptoMTDOff, fmtInt)}
+    ${mixRow("P1M Offtakes", r.amazonP1MOff, r.blinkitP1MOff, r.zeptoP1MOff, fmtInt)}
+    ${mixRow("P3M Offtakes", r.amazonP3MOff, r.blinkitP3MOff, r.zeptoP3MOff, fmtInt)}
   `;
 
   const scaleMax = Math.max(220, r.doi + 20);
@@ -1316,20 +1494,45 @@ function renderSkuDrill() {
   `;
 
   const platRows = [
-    { name: "Blinkit", color: "#F2C811", off: r.blinkitOff, p3m: r.blinkitP3M, p1m: r.blinkitP1M, mtd: r.blinkitMTD, rr: r.blinkitRR },
-    { name: "Amazon", color: "#FF9900", off: r.amazonOff, p3m: r.amazonP3M, p1m: r.amazonP1M, mtd: r.amazonMTD, rr: r.amazonRR },
-    { name: "Others", color: "#7C3AED", off: r.othersOff, p3m: r.othersP3M, p1m: r.othersP1M, mtd: r.othersMTD, rr: r.othersRR }
+    {
+      name: "Amazon", color: "#FF9900", code: r.amazonAsin,
+      p1mAvg: r.amazonP1MDailyAvg, p1mOff: r.amazonP1MOff,
+      mtdAvg: r.amazonMTDDailyAvg, mtdOff: r.amazonMTDOff,
+      p3mAvg: r.amazonP3MDailyAvg, p3mOff: r.amazonP3MOff,
+      rr: r.amazonRR
+    },
+    {
+      name: "Blinkit", color: "#F2C811", code: r.blinkitCode,
+      p1mAvg: r.blinkitP1MDailyAvg, p1mOff: r.blinkitP1MOff,
+      mtdAvg: r.blinkitMTDDailyAvg, mtdOff: r.blinkitMTDOff,
+      p3mAvg: r.blinkitP3MDailyAvg, p3mOff: r.blinkitP3MOff,
+      rr: r.blinkitRR
+    },
+    {
+      name: "Zepto", color: "#7C3AED", code: r.zeptoCode,
+      p1mAvg: r.zeptoP1MDailyAvg, p1mOff: r.zeptoP1MOff,
+      mtdAvg: r.zeptoMTDDailyAvg, mtdOff: r.zeptoMTDOff,
+      p3mAvg: r.zeptoP3MDailyAvg, p3mOff: r.zeptoP3MOff,
+      rr: r.zeptoRR
+    }
   ];
+
+  const totP1MAvg = r.amazonP1MDailyAvg + r.blinkitP1MDailyAvg + r.zeptoP1MDailyAvg;
+  const totMTDAvg = r.amazonMTDDailyAvg + r.blinkitMTDDailyAvg + r.zeptoMTDDailyAvg;
+  const totP3MAvg = r.amazonP3MDailyAvg + r.blinkitP3MDailyAvg + r.zeptoP3MDailyAvg;
 
   document.getElementById("drillPlatTable").innerHTML = `
     <table>
       <thead>
         <tr>
           <th style="position:static;cursor:default;">Platform</th>
-          <th class="num" style="position:static;cursor:default;">Offtakes</th>
-          <th class="num" style="position:static;cursor:default;">P3M</th>
-          <th class="num" style="position:static;cursor:default;">P1M</th>
-          <th class="num" style="position:static;cursor:default;">MTD</th>
+          <th style="position:static;cursor:default;">Platform Code</th>
+          <th class="num" style="position:static;cursor:default;">P1M Daily Avg</th>
+          <th class="num" style="position:static;cursor:default;">P1M Offtakes</th>
+          <th class="num" style="position:static;cursor:default;">MTD Daily Avg</th>
+          <th class="num" style="position:static;cursor:default;">MTD Offtakes</th>
+          <th class="num" style="position:static;cursor:default;">P3M Daily Avg</th>
+          <th class="num" style="position:static;cursor:default;">P3M Offtakes</th>
           <th class="num" style="position:static;cursor:default;">RunRate (/day)</th>
           <th class="num" style="position:static;cursor:default;">RunRate Share</th>
         </tr>
@@ -1338,20 +1541,26 @@ function renderSkuDrill() {
         ${platRows.map(p => `
           <tr style="cursor:default;">
             <td><span class="dot" style="background:${p.color};"></span><strong>${p.name}</strong></td>
-            <td class="num">${fmtInt(p.off)}</td>
-            <td class="num">${fmtInt(p.p3m)}</td>
-            <td class="num">${fmtInt(p.p1m)}</td>
-            <td class="num">${fmtInt(p.mtd)}</td>
+            <td>${p.code ? `<span class="code-chip">${esc(p.code)}</span>` : "—"}</td>
+            <td class="num">${fmtDec(p.p1mAvg, 2)}</td>
+            <td class="num">${fmtInt(p.p1mOff)}</td>
+            <td class="num">${fmtDec(p.mtdAvg, 2)}</td>
+            <td class="num">${fmtInt(p.mtdOff)}</td>
+            <td class="num">${fmtDec(p.p3mAvg, 2)}</td>
+            <td class="num">${fmtInt(p.p3mOff)}</td>
             <td class="num"><strong>${fmtDec(p.rr, 2)}</strong></td>
             <td class="num">${pct(p.rr, r.totalRR)}%</td>
           </tr>
         `).join("")}
         <tr style="cursor:default;font-weight:700;background:#F8FAFC;">
           <td style="background:#F8FAFC;">Total</td>
-          <td class="num" style="background:#F8FAFC;">${fmtInt(totOff)}</td>
-          <td class="num" style="background:#F8FAFC;">${fmtInt(totP3M)}</td>
-          <td class="num" style="background:#F8FAFC;">${fmtInt(totP1M)}</td>
-          <td class="num" style="background:#F8FAFC;">${fmtInt(totMTD)}</td>
+          <td style="background:#F8FAFC;">—</td>
+          <td class="num" style="background:#F8FAFC;">${fmtDec(totP1MAvg, 2)}</td>
+          <td class="num" style="background:#F8FAFC;">${fmtInt(totP1MOff)}</td>
+          <td class="num" style="background:#F8FAFC;">${fmtDec(totMTDAvg, 2)}</td>
+          <td class="num" style="background:#F8FAFC;">${fmtInt(totMTDOff)}</td>
+          <td class="num" style="background:#F8FAFC;">${fmtDec(totP3MAvg, 2)}</td>
+          <td class="num" style="background:#F8FAFC;">${fmtInt(totP3MOff)}</td>
           <td class="num" style="background:#F8FAFC;">${fmtDec(r.totalRR, 2)}</td>
           <td class="num" style="background:#F8FAFC;">100.0%</td>
         </tr>
@@ -1360,14 +1569,18 @@ function renderSkuDrill() {
   `;
 
   const brandPeers = state.data.filter(x => x.brand === r.brand).sort((a, b) => a.doi - b.doi);
-  document.getElementById("drillPeersTitle").textContent = `All ${r.brand} SKUs in File (${brandPeers.length})`;
-  document.getElementById("drillPeers").innerHTML = brandPeers.map(p => `
-    <div class="peer-chip ${p.sku === r.sku ? "current" : ""}" onclick="openSkuDrill('${esc(p.sku)}')">
-      <span class="code-chip">${esc(p.sku)}</span>
+  document.getElementById("drillPeersTitle").textContent = `All ${r.brand} Products in File (${brandPeers.length})`;
+  const peersEl = document.getElementById("drillPeers");
+  peersEl.innerHTML = brandPeers.map(p => `
+    <div class="peer-chip ${p.id === r.id ? "current" : ""}" data-id="${esc(p.id)}">
+      <span class="code-chip">${esc(p.primaryCode)}</span>
       <span>${esc(p.desc)}</span>
       <span class="badge ${flagCls(p.flag)}">${fmtDec(p.doi, 1)}d · ${esc(p.flag)}</span>
     </div>
   `).join("");
+  peersEl.querySelectorAll(".peer-chip[data-id]").forEach(chip => {
+    chip.onclick = () => openRowDrill(chip.dataset.id);
+  });
 }
 
 function openDashboard() {
@@ -1381,21 +1594,22 @@ async function handleFileUpload(file) {
   const errEl = document.getElementById("uploadError");
   errEl.style.display = "none";
   try {
-    let parsed;
+    let result;
     if (file.name.toLowerCase().endsWith(".csv")) {
-      parsed = parseCsvText(await file.text());
+      result = parseCsvText(await file.text());
     } else {
-      parsed = await parseXlsxFile(await file.arrayBuffer());
+      result = await parseXlsxFile(await file.arrayBuffer());
     }
-    state.data = parsed;
+    state.data = result.rows;
+    state.hasCategory = result.hasCategoryCol;
     state.fileName = file.name;
     state.flag = "ALL";
     state.brand = "ALL";
     state.category = "ALL";
     state.search = "";
     state.page = 1;
-    state.selectedSku = null;
-    state.activeTab = parsed.some(r => r.label === "NPD") ? "NPD" : "Regular";
+    state.selectedId = null;
+    state.activeTab = result.rows.some(r => r.label === "NPD") ? "NPD" : "Regular";
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
     document.getElementById("fltSearch").value = "";
     openDashboard();
@@ -1408,10 +1622,10 @@ async function handleFileUpload(file) {
 // ==================== WIRE EVENTS ====================
 document.getElementById("btnBrowse").onclick = () => document.getElementById("fileInput").click();
 document.getElementById("dropZone").onclick = () => document.getElementById("fileInput").click();
-document.getElementById("fileInput").onchange = e => handleFileUpload(e.target.files[0]);
+document.getElementById("fileInput").onchange = e => { handleFileUpload(e.target.files[0]); e.target.value = ""; };
 
 document.getElementById("btnUploadNew").onclick = () => document.getElementById("fileInputTop").click();
-document.getElementById("fileInputTop").onchange = e => handleFileUpload(e.target.files[0]);
+document.getElementById("fileInputTop").onchange = e => { handleFileUpload(e.target.files[0]); e.target.value = ""; };
 
 const dz = document.getElementById("dropZone");
 dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
@@ -1429,7 +1643,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     state.brand = "ALL";
     state.category = "ALL";
     state.page = 1;
-    state.selectedSku = null;
+    state.selectedId = null;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
     document.getElementById("fltSearch").value = state.search;
     renderDashboard();
@@ -1452,12 +1666,12 @@ document.querySelectorAll("#viewPills .v-pill").forEach(btn => {
   };
 });
 
-document.getElementById("btnBackList").onclick = closeSkuDrill;
-document.getElementById("btnPrevSku").onclick = () => stepSkuDrill(-1);
-document.getElementById("btnNextSku").onclick = () => stepSkuDrill(1);
-document.getElementById("drillSkuSelect").onchange = e => openSkuDrill(e.target.value);
+document.getElementById("btnBackList").onclick = closeRowDrill;
+document.getElementById("btnPrevSku").onclick = () => stepRowDrill(-1);
+document.getElementById("btnNextSku").onclick = () => stepRowDrill(1);
+document.getElementById("drillSkuSelect").onchange = e => openRowDrill(e.target.value);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && state.selectedSku) closeSkuDrill();
+  if (e.key === "Escape" && state.selectedId) closeRowDrill();
 });
 </script>
 </body>
